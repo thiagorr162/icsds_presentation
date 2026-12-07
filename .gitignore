@@ -1,0 +1,30 @@
+# references and environment
+papers/
+ref/
+.venv/
+__pycache__/
+*.pyc
+
+# experiments: outputs, cached models, datasets (not versioned)
+results/
+data/
+
+# LaTeX build files (main.pdf is kept)
+slides/*.aux
+slides/*.log
+slides/*.fls
+slides/*.fdb_latexmk
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.synctex.gz
+slides/build.log
+
+# figures not used in the deck
+slides/figures/11_glass_kernel_fit.pdf
+slides/figures/13_glass_conditional_queries.pdf
+slides/figures/02_tree_conditional_cdf_uncertainty.pdf
+slides/figures/diag_*
+slides/figures/synthetic_conditional_coverage.pdf
+slides/figures/density_5d_spline.pdf

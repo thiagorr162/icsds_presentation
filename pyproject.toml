@@ -1,0 +1,21 @@
+[project]
+name = "fsnm-prob"
+version = "0.1.0"
+description = "FSNM for conditional distributions: conformal calibration and coverage (ICSDS talk)"
+requires-python = ">=3.12"
+dependencies = [
+    "flexcode>=0.2.3",
+    "joblib>=1.6.0",
+    "matplotlib>=3.11.2",
+    "ngboost>=0.6.1",
+    "numpy>=2.5.5",
+    "pandas>=3.1.2",
+    "pyarrow>=26.0.1",
+    "quantile-forest>=1.5.0",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
+    "tqdm>=4.70.1",
+]
+
+[tool.uv]
+package = false
