@@ -40,34 +40,71 @@ def table(df):
     return out
 
 
-SCENARIO_LABELS = {"heteroscedastic": "heteroscedastic", "bimodal": "bimodal 1-D", "bimodal5d": "bimodal 5-D"}
+SCENARIO_LABELS = {"heteroscedastic": "heteroscedastic 1-D", "bimodal5d": "bimodal 5-D", "tabular40d": "tabular 40-D"}
+
+
+MIN_COVERAGE = 0.88
+LABELS = {"FSNM": "FSNM", "QRF": "QRF", "FlexCode": "FlexCode", "CQR": "Quantile boosting"}
 
 
 def latex_table(df):
-    """Average size of the conformal sets (central interval and HPD set), per scenario."""
-    order = ["FSNM", "QRF", "FlexCode", "CQR"]  # fixed bins kept in results, not in the talk
-    conf = df[df.calibration.isin(["conformal", "conformal HPD"])]
-    size = conf.groupby(["scenario", "method", "calibration"])["width"].mean()
+    """Uncalibrated 90% sets read from each estimate: coverage / size, per scenario."""
+    order = list(LABELS)  # fixed bins kept in results, not in the talk
+    raw = df[df.calibration.isin(["raw", "raw HPD"])]
+    stats = raw.groupby(["scenario", "method", "calibration"])[["coverage", "width"]].mean()
     scenarios = [s for s in SCENARIO_LABELS if s in set(df.scenario)]
     lines = [r"\begin{tabular}{l" + "cc" * len(scenarios) + "}", r"\toprule"]
     lines.append(" & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{SCENARIO_LABELS[s]}}}" for s in scenarios) + r" \\")
-    lines.append("Set size & " + " & ".join(["interval", "HPD"] * len(scenarios)) + r" \\")
+    lines.append("coverage / size & " + " & ".join(["interval", "HPD"] * len(scenarios)) + r" \\")
     lines.append(r"\midrule")
+    best = {}  # per column: smallest set among those with coverage >= MIN_COVERAGE
+    for s in scenarios:
+        for cal in ["raw", "raw HPD"]:
+            ok = [(stats.loc[(s, m, cal)].width, m) for m in order
+                  if (s, m, cal) in stats.index and stats.loc[(s, m, cal)].coverage >= MIN_COVERAGE]
+            best[(s, cal)] = min(ok)[1] if ok else None
     for m in order:
         cells = []
         for s in scenarios:
-            for cal in ["conformal", "conformal HPD"]:
-                if (s, m, cal) not in size.index:
+            for cal in ["raw", "raw HPD"]:
+                if (s, m, cal) in stats.index:
+                    r = stats.loc[(s, m, cal)]
+                    txt = f"{r.coverage:.2f} / {r.width:.2f}"
+                    cells.append(rf"\textbf{{{txt}}}" if best[(s, cal)] == m else txt)
+                else:
                     cells.append("--")
-                    continue
-                v = size[(s, m, cal)]
-                best = min(size[(s, mm, cal)] for mm in order if (s, mm, cal) in size.index)
-                cells.append(rf"\textbf{{{v:.2f}}}" if np.isclose(v, best) else f"{v:.2f}")
-        lines.append(f"{m} & " + " & ".join(cells) + r" \\")
+        lines.append(f"{LABELS[m]} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     out = ROOT / "slides" / "tables" / "synthetic.tex"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n")
+
+
+def latex_scenario_table(df, scenario):
+    """One scenario, uncalibrated 90% sets: coverage, size and exact conditional coverage error."""
+    order = list(LABELS)
+    raw = df[(df.scenario == scenario) & df.calibration.isin(["raw", "raw HPD"])]
+    if raw.empty:
+        return
+    stats = raw.groupby(["method", "calibration"])[["coverage", "width", "cond_cov_error"]].mean()
+    best = {cal: min((stats.loc[(m, cal)].cond_cov_error, m) for m in order if (m, cal) in stats.index)[1]
+            for cal in ["raw", "raw HPD"]}
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r" & \multicolumn{3}{c}{central interval} & \multicolumn{3}{c}{HPD set} \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Method & coverage & size & cond.\ err. & coverage & size & cond.\ err. \\", r"\midrule"]
+    for m in order:
+        cells = []
+        for cal in ["raw", "raw HPD"]:
+            if (m, cal) not in stats.index:
+                cells += ["--"] * 3
+                continue
+            r = stats.loc[(m, cal)]
+            err = f"{r.cond_cov_error:.3f}"
+            cells += [f"{r.coverage:.2f}", f"{r.width:.2f}", rf"\textbf{{{err}}}" if best[cal] == m else err]
+        lines.append(f"{LABELS[m]} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (ROOT / "slides" / "tables" / f"compare_{scenario}.tex").write_text("\n".join(lines) + "\n")
 
 
 def latex_fsnm_5d(df):
@@ -125,4 +162,6 @@ if __name__ == "__main__":
         print(summary)
     plot_curves()
     latex_table(df)
+    for scenario in ["bimodal5d", "tabular40d"]:
+        latex_scenario_table(df, scenario)
     # fsnm_5d.tex (raw vs smoothed) is written by src/run_smoothed.py

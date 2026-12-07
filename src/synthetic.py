@@ -100,3 +100,36 @@ def _bimodal5_cdf(y, x):
 
 
 SCENARIOS["bimodal5d"] = Scenario("bimodal5d", 5, _bimodal5_sample, _bimodal5_cdf)
+
+
+# --- tabular, 40 covariates (20 continuous, 20 binary); only x1..x4, b1..b3 matter ------
+# Thresholds and interactions in the mean, a scale switched on by a binary feature, and a
+# bimodal law when b3 = 1.
+
+_TAB_CONT, _TAB_BIN, _TAB_GAP = 20, 20, 1.2
+
+
+def _tabular_parts(x):
+    c, b = x[:, :_TAB_CONT], x[:, _TAB_CONT:]
+    mean = 2.0 * (c[:, 0] > 0) * b[:, 0] + c[:, 1] + 1.5 * (c[:, 2] > 0.5)
+    scale = 0.25 + 0.5 * b[:, 1] * np.abs(c[:, 3])
+    split = b[:, 2]  # 1: two modes at mean -/+ gap; 0: one mode at mean
+    return mean, scale, split
+
+
+def _tabular_sample(n, rng, dim=_TAB_CONT + _TAB_BIN):
+    x = np.hstack([rng.uniform(-1, 1, size=(n, _TAB_CONT)),
+                   rng.integers(0, 2, size=(n, _TAB_BIN)).astype(float)])
+    mean, scale, split = _tabular_parts(x)
+    sign = np.where(rng.uniform(size=n) < 0.5, -1.0, 1.0)
+    return x, mean + split * sign * _TAB_GAP + scale * rng.standard_normal(n)
+
+
+def _tabular_cdf(y, x):
+    mean, scale, split = _tabular_parts(x)
+    one = stats.norm.cdf(y, mean, scale)
+    two = 0.5 * (stats.norm.cdf(y, mean - _TAB_GAP, scale) + stats.norm.cdf(y, mean + _TAB_GAP, scale))
+    return np.where(split == 1, two, one)
+
+
+SCENARIOS["tabular40d"] = Scenario("tabular40d", _TAB_CONT + _TAB_BIN, _tabular_sample, _tabular_cdf)

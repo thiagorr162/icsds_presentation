@@ -210,6 +210,34 @@
 \section{Results}
 % =====================================================================
 
+% (commented out: smoothing slide; table with smoothing in tables/fsnm_5d_smoothed.tex)
+% \begin{frame}{Why the jagged shape?}
+%   \begin{itemize}
+%     \item $\Fh_x(t)=\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i)$: the training $Y_i$ reweighted by
+%           $\kh(x,\cdot)$, a weighted sample, jagged when binned.
+%     \item Smooth it with a kernel: $\tilde p_x(y)=\frac1n\sum_{i=1}^n \kh(x,Y_i)\,K_h(y-Y_i)$,
+%           $K_h$ a Gaussian kernel of width $h$ chosen on validation.
+%   \end{itemize}
+%   \centering
+%   \includegraphics[width=0.88\textwidth]{figures/density_5d_kde.pdf}
+% \end{frame}
+
+% (commented out for now: conformal calibration)
+% \begin{frame}{Conformal prediction sets from the estimated CDF}
+%   \begin{itemize}
+%     \item So far, sets were read directly from $\Fh_x$; since $\Fh_x$ has errors (finite sample,
+%           rank truncation), their coverage is close to, but not exactly, $90\%$.
+%     \item Conformal prediction fixes this: a held-out calibration set adjusts the sets so that
+%           coverage is guaranteed, however good or bad $\Fh_x$ is.
+%     \item \textbf{Central interval} (DCP, Chernozhukov, Wüthrich \& Zhu, 2021):
+%           score $\big|\Fh_{X}(Y)-\tfrac12\big|$.
+%     \item \textbf{HPD set} (HPD-split, Izbicki, Shimizu \& Stern, 2022): score = estimated
+%           mass of the $y$'s more likely than $Y$; the set can be several intervals.
+%     \item In both cases, threshold at the $\lceil(1-\alpha)(n_{\mathrm{cal}}+1)\rceil$-th smallest
+%           calibration score: \ $\Prob(Y\in\Ch(X))\ge1-\alpha$.
+%   \end{itemize}
+% \end{frame}
+
 \begin{frame}{From the fitted kernel to prediction sets}
   \begin{itemize}
     \item Run FSNM on a training sample $(X_i,Y_i)_{i=1}^n$ to get $\kh = 1+\hat\phi^\top\hat\psi$.
@@ -227,7 +255,18 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example}
+\begin{frame}{Methods we compare}
+  \begin{itemize}
+    \item FSNM, quantile regression forests (QRF), FlexCode, and quantile boosting
+          (gradient-boosted quantile regression; interval only).
+    \item Same training and validation data; each method's $90\%$ sets are read directly
+          from its own estimate, with no calibration.
+    \item Two synthetic problems with known $P(Y\mid X)$, so conditional coverage can be computed exactly;
+          5 seeds, $n=5000$ for training.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: bimodal}
   \begin{itemize}
     \item $X\sim\mathrm{Unif}[-1,1]^5$; given $X=x$, $Y$ is a mixture of two Gaussians:
           \[
@@ -239,7 +278,7 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: true vs estimated}
+\begin{frame}{Synthetic example: bimodal, true vs estimated}
   \begin{itemize}
     \item True vs FSNM density at four points of the $(x_1,x_2)$ plane; bars: $90\%$ HPD sets.
   \end{itemize}
@@ -247,78 +286,80 @@
   \includegraphics[height=0.72\textheight]{figures/density_5d.pdf}
 \end{frame}
 
-% (commented out: smoothing slide; table with smoothing in tables/fsnm_5d_smoothed.tex)
-% \begin{frame}{Why the jagged shape?}
-%   \begin{itemize}
-%     \item $\Fh_x(t)=\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i)$: the training $Y_i$ reweighted by
-%           $\kh(x,\cdot)$, a weighted sample, jagged when binned.
-%     \item Smooth it with a kernel: $\tilde p_x(y)=\frac1n\sum_{i=1}^n \kh(x,Y_i)\,K_h(y-Y_i)$,
-%           $K_h$ a Gaussian kernel of width $h$ chosen on validation.
-%   \end{itemize}
-%   \centering
-%   \includegraphics[width=0.88\textwidth]{figures/density_5d_kde.pdf}
-% \end{frame}
-
-\begin{frame}{Synthetic example: metrics}
+\begin{frame}{Synthetic example: bimodal, comparison}
   \begin{itemize}
-    \item FSNM sets read directly from $\Fh_x$ at level $90\%$ (no calibration), 5 seeds.
-    \item Conditional error: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, computed with the true law.
+    \item $90\%$ sets on test data, 5 seeds, no calibration.
+    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known;
+          lower is better, bold is best.
   \end{itemize}
   \centering
-  \input{tables/fsnm_5d.tex}
+  \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
 \end{frame}
 
-\begin{frame}{Conformal prediction sets from the estimated CDF}
+\begin{frame}{Synthetic example: tabular}
   \begin{itemize}
-    \item So far, sets were read directly from $\Fh_x$; since $\Fh_x$ has errors (finite sample,
-          rank truncation), their coverage is close to, but not exactly, $90\%$.
-    \item Conformal prediction fixes this: a held-out calibration set adjusts the sets so that
-          coverage is guaranteed, however good or bad $\Fh_x$ is.
-    \item \textbf{Central interval} (DCP, Chernozhukov, Wüthrich \& Zhu, 2021):
-          score $\big|\Fh_{X}(Y)-\tfrac12\big|$.
-    \item \textbf{HPD set} (HPD-split, Izbicki, Shimizu \& Stern, 2022): score = estimated
-          mass of the $y$'s more likely than $Y$; the set can be several intervals.
-    \item In both cases, threshold at the $\lceil(1-\alpha)(n_{\mathrm{cal}}+1)\rceil$-th smallest
-          calibration score: \ $\Prob(Y\in\Ch(X))\ge1-\alpha$.
+    \item $20$ continuous $x_j\sim\mathrm{Unif}[-1,1]$ and $20$ binary $b_j$; only $x_1,\dots,x_4$, $b_1,b_2,b_3$ matter:
+          \[
+            m(x)=2\cdot\1[x_1>0]\,b_1+x_2+1.5\cdot\1[x_3>0.5],\qquad s(x)=0.25+0.5\,b_2|x_4|,
+          \]
+    \item Given $X=x$:
+          \[
+            Y\mid X=x\sim
+            \begin{cases}
+              \mathcal N(m,s^2) & \text{if } b_3=0,\\[2pt]
+              \tfrac12\mathcal N(m-1.2,s^2)+\tfrac12\mathcal N(m+1.2,s^2) & \text{if } b_3=1.
+            \end{cases}
+          \]
+    \item Thresholds and interactions in the mean, a scale switched on by $b_2$, and two modes
+          switched on by $b_3$.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Comparison with other methods}
+\begin{frame}{Synthetic example: tabular, true vs estimated}
   \begin{itemize}
-    \item Methods: FSNM, quantile regression forests (QRF), FlexCode, CQR with gradient boosting.
-    \item All conformally calibrated on the same split; $\alpha=0.1$.
-    \item Synthetic: heteroscedastic Gaussian, bimodal 1-D, bimodal 5-D.
-    \item Real data: bike, concrete, community, bio.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Comparison: synthetic data}
-  \begin{itemize}
-    \item All methods reach $\approx 90\%$ marginal coverage after calibration.
+    \item True vs FSNM density at four values of $x$ (unlisted coordinates are $0$);
+          bars: $90\%$ HPD sets.
   \end{itemize}
   \centering
-  \input{tables/synthetic.tex}
+  \includegraphics[width=\textwidth]{figures/density_tabular.pdf}
 \end{frame}
 
-\begin{frame}{Comparison: real data}
+\begin{frame}{Synthetic example: tabular, comparison}
   \begin{itemize}
-    \item \todo{bike, concrete, community, bio: coverage and set size.}
+    \item $90\%$ sets on test data, 5 seeds, no calibration.
+    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known;
+          lower is better, bold is best.
   \end{itemize}
+  \centering
+  \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
+\end{frame}
+
+\begin{frame}{Real data}
+  \begin{itemize}
+    \item Standard benchmarks from the conformal literature: concrete ($n=1030$, $d=8$),
+          community ($1994$, $100$), bike ($10886$, $18$), bio ($10000$ of $45730$, $9$).
+    \item $60/20/20$ train / validation / test splits, 5 seeds; $90\%$ sets, no calibration.
+    \item Each cell: coverage / size ($y$ standardised); bold: smallest set with coverage $\ge 0.88$.
+  \end{itemize}
+  \centering
+  \resizebox{\textwidth}{!}{\input{tables/real.tex}}
 \end{frame}
 
 % =====================================================================
 
 \begin{frame}{Takeaways}
   \begin{itemize}
-    \item Learn $P(Y\mid X)$ \textbf{once}, as a low-rank density ratio fitted by
-          functional Newton steps with trees; every query is an integral against $\kh$.
-    \item Each Newton step is a regression: any tree learner can be used, with
-          descent and landscape guarantees at the population level.
-    \item Conformal calibration on the estimated CDF gives marginal coverage
-          for any fit; the benchmark measures conditional coverage and width.
+    \item One fit of $\kh$ (functional Newton steps, each one a tree regression) gives the whole operator:
+          $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$ for any $g$, with no refitting.
+    \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
+          intervals and HPD sets.
+    \item The same fit answers much more:
+      \begin{itemize}
+        \item regression ($g(y)=y$), conditional variance ($y$ and $y^2$), tail probabilities;
+        \item dependence: $\kappa\equiv1$ exactly when $X$ and $Y$ are independent, and $\kh$ shows
+              which covariates matter.
+      \end{itemize}
   \end{itemize}
-  \bigskip
-  \small Paper: arXiv:2609.35598 \quad Code: \texttt{github.com/thiagorr162/fsnm}
 \end{frame}
 
 \begin{frame}[standout]
