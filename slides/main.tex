@@ -24,7 +24,7 @@
 \newcommand{\new}{{\color{todo}\scriptsize\textsc{new}}}
 
 \title{Functional Newton Methods for Operator Learning}
-\subtitle{Learning $P(Y\mid X)$ with trees, and calibrated prediction sets}
+\subtitle{Learning conditional probabilities via conditional expectation operators}
 \author{Thiago R.\ Ramos \\[2pt] {\small joint with Alek Fröhlich, Daniel Perazzo, Massimiliano Pontil}}
 \institute{Federal University of São Carlos \quad|\quad CSML, Istituto Italiano di Tecnologia}
 \date{ICSDS 2026 --- Reliable Statistical Learning: Calibration, Coverage, and Uncertainty}
@@ -37,32 +37,30 @@
 \section{Our goal}
 % =====================================================================
 
-\begin{frame}{The conditional expectation operator}
+\begin{frame}{Our goal: learn the conditional expectation operator}
   \begin{itemize}
-    \item Given $(X,Y)\sim P_{X,Y}$, we want to learn
+    \item The object we want: one operator that takes a function $g$ of $Y$ to a function of $X$,
       \[
-        \mathsf E : L^2(P_Y)\to L^2(P_X),
-        \qquad
-        \mathsf E(g)(x) = \E\big[g(Y)\mid X=x\big].
+        \mathsf E(g)(x) = \E\big[g(Y)\mid X=x\big],
       \]
-    \item One object for every $g$, instead of a separate regression for each choice of $g$.
-    \item $\mathsf E$ is an integral operator whose kernel is the density ratio:
-      \[
-        \mathsf E(g)(x) = \int g(y)\,\kappa(x,y)\,dP_Y(y),
-        \qquad
-        \kappa = \frac{dP_{X,Y}}{d(P_X\otimes P_Y)},
-      \]
-      so learning $\mathsf E$ means learning $\kappa$.
+      the same object for every $g$, instead of a separate regression for each $g$.
+    \item What we do not know: the joint distribution $P_{X,Y}$.
+    \item What we observe: a sample $D_n=\{(X_i,Y_i)\}_{i=1}^n$, i.i.d.\ from $P_{X,Y}$.
+    \item Main question: how can we learn $\mathsf E$ from the sample?
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Knowing $\mathsf E$ gives uncertainty quantification}
   \begin{itemize}
-    \item \alert{Conditional probabilities}: \ $\mathsf E(\1_A)(x) = P(Y\in A\mid X=x)$.
-    \item Conditional CDF, with $g=\1[\,\cdot\le t]$: hence quantiles and prediction intervals.
-    \item Exceedance probabilities $P(Y>\tau\mid X=x)$, e.g.\ for screening.
-    \item Conditional mean and variance, from $g(y)=y$ and $g(y)=y^2$.
-    \item All from the same fitted object, with no refitting per query.
+    \item Probabilities, $g=\1_A$:
+          \[ \mathsf E(\1_A)(x)=\Prob(Y\in A\mid X=x). \]
+    \item Conditional CDF, $g=\1[\,\cdot\le t]$:
+          \[ F(t\mid x)=\mathsf E\big(\1[\,\cdot\le t]\big)(x). \]
+    \item Prediction intervals:
+          \[ \big[F^{-1}(\tfrac{\alpha}{2}\mid x),\,F^{-1}(1-\tfrac{\alpha}{2}\mid x)\big]. \]
+    \item Mean and variance, $g(y)=y$ and $y^2$:
+          \[ \mathrm{Var}(Y\mid x)=\mathsf E(y^2)(x)-\mathsf E(y)(x)^2. \]
+    \item One operator, every query: no refitting.
   \end{itemize}
 \end{frame}
 
@@ -70,20 +68,38 @@
   How to learn the operator
 \end{frame}
 
-\begin{frame}{Low-rank approximation of $\kappa$}
+\begin{frame}{Idea: learn the SVD of $\mathsf E$}
   \begin{itemize}
-    \item If $\kappa\in L^2(P_X\otimes P_Y)$, then $\mathsf E(g)(x) = \E[g(Y)\mid X=x]$ has an SVD and
+    \item Assume $\mathsf E$ is compact with finite Hilbert--Schmidt norm. Then $\mathsf E$ has a
+          singular value decomposition, a sum of rank-one operators:
       \[
-        \kappa(x,y) = 1 + \sum_{i\ge1}\sigma_i\,\phi_i^\star(x)\,\psi_i^\star(y),
-        \qquad \sigma_0 = 1 \text{ (constants)}.
+        \mathsf E=\sum_{i\ge0}\sigma_i\,\phi_i^\star\otimes\psi_i^\star,
+        \qquad (u\otimes v)g:=\langle g,v\rangle_{L^2(P_Y)}\,u,
       \]
-    \item We learn its truncation to the leading $d$ terms, the best rank-$d$ approximation
-          (Eckart--Young), with error $\sum_{i>d}\sigma_i^2$:
+      with $\sigma_0\ge\sigma_1\ge\dots\ge0$, orthonormal $\{\phi_i^\star\}\subset L^2(P_X)$,
+      $\{\psi_i^\star\}\subset L^2(P_Y)$, and $\sigma_0=1$, $\phi_0^\star=\psi_0^\star=1$.
+    \item We want to learn its truncation to the leading $d$ terms:
       \[
-        \kappa^{(d)}(x,y) = 1 + \sum_{i=1}^{d}\sigma_i\,\phi_i^\star(x)\,\psi_i^\star(y).
+        \mathsf E_d=\sum_{i=0}^{d}\sigma_i\,\phi_i^\star\otimes\psi_i^\star.
       \]
-    \item Absorbing $\sqrt{\sigma_i}$ into the factors gives the model, with centred
-          $\phi:\X\to\R^d$, $\psi:\Y\to\R^d$:
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The same decomposition for the kernel $\kappa$}
+  \begin{itemize}
+    \item $\mathsf E$ is an integral operator whose kernel is the density ratio:
+      \[
+        \mathsf E(g)(x) = \int g(y)\,\kappa(x,y)\,dP_Y(y),
+        \qquad
+        \kappa = \frac{dP_{X,Y}}{d(P_X\otimes P_Y)}.
+      \]
+    \item So we change the problem: we learn $\kappa$ instead of $\mathsf E$, and $\kappa$ inherits
+          the SVD of $\mathsf E$:
+      \[
+        \kappa(x,y) = 1 + \sum_{i\ge1}\sigma_i\,\phi_i^\star(x)\,\psi_i^\star(y).
+      \]
+    \item Truncating at $d$ and absorbing $\sqrt{\sigma_i}$ into centred $\phi:\X\to\R^d$,
+          $\psi:\Y\to\R^d$:
       \[
         \kappa(x,y)\;\approx\;1+\phi(x)^\top\psi(y).
       \]
@@ -103,42 +119,62 @@
         L(\phi,\psi) := \operatorname{tr}(\Sigma_\phi\Sigma_\psi) - 2\,\E_{P_{X,Y}}\!\big[\phi(X)^\top\psi(Y)\big],
       \]
       with $\Sigma_\phi=\E[\phi(X)\phi(X)^\top]$ and $\Sigma_\psi=\E[\psi(Y)\psi(Y)^\top]$.
-    \item $L$ can be computed on data, and minimising it reduces to \alert{regressions} (next slide).
+    \item $L$ can be computed on data, and minimising it reduces to \alert{regressions}.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Functional gradient descent}
+\begin{frame}{Idea: functional gradient descent, as in boosting}
   \begin{itemize}
-    \item We minimise $L$ by functional gradient descent, the idea behind gradient boosting:
-          iterate directly on the functions $\phi$ and $\psi$, alternating between them,
+    \item Boosting is stagewise optimisation in function space: weak learners (trees) approximate
+          functional descent directions (Friedman, 2001).
+    \item To minimise $L$ over the functions $\phi$ and $\psi$, the same iteration as gradient descent:
       \[
-        \psi_{t+1} = \psi_t - \eta\,\nabla_\psi L(\phi_t,\psi_t),
+        \phi_{t+1} = \phi_t - \eta\,\nabla_\phi L(\phi_t,\psi_t),
         \qquad
-        \phi_{t+1} = \phi_t - \eta\,\nabla_\phi L(\phi_t,\psi_{t+1}).
+        \psi_{t+1} = \psi_t - \eta\,\nabla_\psi L(\phi_{t+1},\psi_t).
       \]
-    \item So we need the functional gradient, in $L^2_0(P_X)^d$ with
-          $\langle u,v\rangle = \E_{P_X}[u(X)^\top v(X)]$ (same for $\psi$).
-    \item The Gateaux derivative $D_\phi L(\phi,\psi)[h] = \langle h,\nabla_\phi L\rangle$ gives
+  \end{itemize}
+  \centering
+  \includegraphics[height=0.5\textheight]{figures/gd_quadratic.png}
+\end{frame}
+
+\begin{frame}{Functional gradient descent for $L$}
+  \begin{itemize}
+    \item We optimise over centred functions: $\phi\in L^2_0(P_X)^d$ and $\psi\in L^2_0(P_Y)^d$,
+          with inner product $\langle u,v\rangle = \E[u^\top v]$.
+    \item Gradient from the Gateaux derivative:
       \[
-        \nabla_\phi L(x) = 2\Sigma_\psi\phi(x) - 2m_\psi(x),
-        \qquad m_\psi(x)=\E[\psi(Y)\mid X=x].
+        \lim_{\varepsilon\to0}\tfrac{1}{\varepsilon}\big[L(\phi+\varepsilon h,\psi)-L(\phi,\psi)\big]
+        =\langle h,\nabla_\phi L\rangle,
       \]
+      which gives
+      \[
+        \begin{aligned}
+          \nabla_\phi L(x) &= 2\Sigma_\psi\phi(x) - 2\,\E[\psi(Y)\mid X=x],\\
+          \nabla_\psi L(y) &= 2\Sigma_\phi\psi(y) - 2\,\E[\phi(X)\mid Y=y].
+        \end{aligned}
+      \]
+      where $\Sigma_\phi=\E[\phi(X)\phi(X)^\top]$ and $\Sigma_\psi=\E[\psi(Y)\psi(Y)^\top]$.
+    \item Each step needs a conditional mean, i.e.\ a \alert{regression}:
+          $\psi(Y_i)$ on $X_i$ for $\phi$, and $\phi(X_i)$ on $Y_i$ for $\psi$,
+          fitted with trees as in boosting.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Functional Newton steps are regressions}
   \begin{itemize}
-    \item The Hessian is also easy: each block is a constant matrix, \ $\nabla^2_{\phi\phi}L = 2\Sigma_\psi$,
-          so we can improve the algorithm with second-order information (Newton steps).
-    \item Newton step $=$ exact block minimiser:
+    \item The Hessian blocks are constant matrices: $\nabla^2_{\phi\phi}L = 2\Sigma_\psi$, \ $\nabla^2_{\psi\psi}L = 2\Sigma_\phi$.
+    \item Damped Newton steps, with step size $\eta\in(0,1]$:
       \[
-        \phi^\ast = \Sigma_\psi^{-1}\,\E[\psi(Y)\mid X],
-        \qquad
-        \psi^\ast = \Sigma_\phi^{-1}\,\E[\phi(X)\mid Y].
+        \begin{aligned}
+          \phi_{t+1} &= \phi_t - \eta\,(2\Sigma_{\psi_t})^{-1}\nabla_\phi L
+                      = (1-\eta)\,\phi_t + \eta\,\Sigma_{\psi_t}^{-1}\,\E[\psi_t(Y)\mid X],\\
+          \psi_{t+1} &= \psi_t - \eta\,(2\Sigma_{\phi_{t+1}})^{-1}\nabla_\psi L
+                      = (1-\eta)\,\psi_t + \eta\,\Sigma_{\phi_{t+1}}^{-1}\,\E[\phi_{t+1}(X)\mid Y].
+        \end{aligned}
       \]
-    \item Each conditional mean is a \alert{multi-output regression}:
-      fit trees of $\psi(Y_i)$ on $X_i$, then of $\phi(X_i)$ on $Y_i$.
-    \item Damped steps $\phi_{t+1}=(1-\eta)\phi_t+\eta\,\phi^\ast$ $\Rightarrow$ a boosting expansion of trees, on both sides.
+    \item Same regressions as in gradient descent, only rescaled by $\Sigma^{-1}$.
+    \item Each step adds a tree $\Rightarrow$ a boosting expansion of trees, on both sides.
   \end{itemize}
 \end{frame}
 
@@ -150,10 +186,10 @@
               $\widehat m_\phi(y)\approx\E[\phi_t(X)\mid Y=y]$; then
               $\psi_{t+1} = (1-\eta)\psi_t + \eta\,\widehat\Sigma_{\phi}^{-1}\widehat m_{\phi}$;
         \item \textbf{update $\phi$:} the same with the roles swapped, using the new $\psi_{t+1}$;
-        \item \textbf{balance:} change basis $(\phi,\psi)\mapsto(A\phi,A^{-\top}\psi)$, which keeps
-              $\phi^\top\psi$ and makes the factors orthogonal.
       \end{enumerate}
     \item Stop when the validation loss stops improving.
+    \item \textbf{Balance} once at the end: change basis $(\phi,\psi)\mapsto(A\phi,A^{-\top}\psi)$,
+          which keeps $\phi^\top\psi$ and makes the factors orthogonal, recovering the singular basis.
     \item Output:
       \ $\kh(x,y) = 1+\sum_{i=1}^d \widehat\sigma_i\,\widehat\phi_i(x)\widehat\psi_i(y)$.
   \end{itemize}
@@ -243,9 +279,12 @@
     \item Run FSNM on a training sample $(X_i,Y_i)_{i=1}^n$ to get $\kh = 1+\hat\phi^\top\hat\psi$.
     \item Conditional CDF: apply $\hat{\E}$ to the indicators $g=\1[\,\cdot\le t]$:
           \[
-            \Fh_x(t)=\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i),
+            \begin{aligned}
+              F_x(t)=\E\big[\1[Y\le t]\mid X=x\big]
+              &=\E_{Y\sim P_Y}\big[\1[Y\le t]\,\kappa(x,Y)\big]\\
+              &\approx\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i)=:\Fh_x(t).
+            \end{aligned}
           \]
-          then project onto valid CDFs (non-decreasing, from $0$ to $1$).
     \item Sets at level $90\%$, read from $\Fh_x$:
       \begin{itemize}
         \item central interval: $\big[\Fh_x^{-1}(0.05),\,\Fh_x^{-1}(0.95)\big]$;
@@ -255,16 +294,16 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Methods we compare}
-  \begin{itemize}
-    \item FSNM, quantile regression forests (QRF), FlexCode, and quantile boosting
-          (gradient-boosted quantile regression; interval only).
-    \item Same training and validation data; each method's $90\%$ sets are read directly
-          from its own estimate, with no calibration.
-    \item Two synthetic problems with known $P(Y\mid X)$, so conditional coverage can be computed exactly;
-          5 seeds, $n=5000$ for training.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Methods we compare}
+%   \begin{itemize}
+%     \item FSNM, quantile regression forests (QRF), FlexCode, and quantile boosting
+%           (gradient-boosted quantile regression; interval only).
+%     \item Same training and validation data; each method's $90\%$ sets are read directly
+%           from its own estimate, with no calibration.
+%     \item Two synthetic problems with known $P(Y\mid X)$, so conditional coverage can be computed exactly;
+%           5 seeds, $n=5000$ for training.
+%   \end{itemize}
+% \end{frame}
 
 \begin{frame}{Synthetic example: bimodal}
   \begin{itemize}
@@ -334,31 +373,98 @@
   \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
 \end{frame}
 
-\begin{frame}{Real data}
+\begin{frame}{Synthetic example: ring}
   \begin{itemize}
-    \item Standard benchmarks from the conformal literature: concrete ($n=1030$, $d=8$),
-          community ($1994$, $100$), bike ($10886$, $18$), bio ($10000$ of $45730$, $9$).
-    \item $60/20/20$ train / validation / test splits, 5 seeds; $90\%$ sets, no calibration.
-    \item Each cell: coverage / size ($y$ standardised); bold: smallest set with coverage $\ge 0.88$.
+    \item $X\sim\mathrm{Unif}[-1,1]$; given $X=x$, $Y$ sits on one of the two arcs of a noisy circle:
+          \[
+            Y\mid X=x \sim \tfrac12\,\mathcal N\big(r(x),\,0.12^2\big)+\tfrac12\,\mathcal N\big({-r(x)},\,0.12^2\big),
+            \qquad r(x)=1.2\sqrt{1-x^2}.
+          \]
+    \item The middle of the ring is empty: a central interval must cover it, an HPD set need not.
+    \item FSNM trained on $5000$ pairs; both $90\%$ sets read from the same fit.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: ring, true vs estimated}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/ring.pdf}
+  \begin{itemize}
+    \item Similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: ring, comparison}
+  \begin{itemize}
+    \item $90\%$ sets on test data, 5 seeds, no calibration.
+    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known;
+          lower is better, bold is best.
   \end{itemize}
   \centering
-  \resizebox{\textwidth}{!}{\input{tables/real.tex}}
+  \resizebox{\textwidth}{!}{\input{tables/compare_ring.tex}}
 \end{frame}
+
+% \begin{frame}{Real data}
+%   \begin{itemize}
+%     \item Standard benchmarks from the conformal literature: concrete ($n=1030$, $d=8$),
+%           community ($1994$, $100$), bike ($10886$, $18$), bio ($10000$ of $45730$, $9$).
+%     \item $60/20/20$ train / validation / test splits, 5 seeds; $90\%$ sets, no calibration.
+%     \item Each cell: coverage / size ($y$ standardised); bold: smallest set with coverage $\ge 0.88$.
+%   \end{itemize}
+%   \centering
+%   \resizebox{\textwidth}{!}{\input{tables/real.tex}}
+% \end{frame}
 
 % =====================================================================
 
+\begin{frame}[standout]
+  Beyond prediction sets
+\end{frame}
+
+\begin{frame}{One fit, many queries}
+  \begin{itemize}
+    \item Same $\kh$, different $g$: \ $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$, no refitting.
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
+  \begin{itemize}
+    \item 1-D bimodal example: mean, standard deviation and a tail probability.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Independence: is $\kappa\approx1$?}
+  \begin{itemize}
+    \item $X\perp Y$ \ $\iff$ \ $\kappa\equiv1$ \ $\iff$ \ all $\sigma_i=0$: test independence with the fitted $\hat\sigma_i$.
+    \item $X\sim\mathrm{Unif}[-1,1]$, $Y=X^2+\varepsilon$: \ $\mathrm{Cov}(X,Y)=0$, but $Y$ depends on $X$.
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/independence.png}
+  \begin{itemize}
+    \item Pearson $r=0.026$; FSNM finds $\hat\sigma=(0.725,\,0.354,\,0.141)$, far from $0$.
+  \end{itemize}
+\end{frame}
+
+% \begin{frame}{Which covariates matter? Conditional independence}
+%   \begin{itemize}
+%     \item $Y\perp X_j\mid X_{-j}$ \ $\iff$ \ $\E(g)(x)$ does not depend on $x_j$ \ $\iff$ \ $\phi$ does not.
+%     \item Check: permute $x_j$ in the test data; how much does the loss $L$ increase?
+%   \end{itemize}
+%   \centering
+%   \includegraphics[width=0.86\textwidth]{figures/relevance.pdf}
+%   \begin{itemize}
+%     \item Tabular example, $40$ covariates: noise stays at $0$; $x_4,b_2$ (they only change the scale) are weak.
+%   \end{itemize}
+% \end{frame}
+
 \begin{frame}{Takeaways}
   \begin{itemize}
-    \item One fit of $\kh$ (functional Newton steps, each one a tree regression) gives the whole operator:
-          $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$ for any $g$, with no refitting.
+    \item One fit of $\kh=1+\hat\phi^\top\hat\psi$ (functional Newton steps, each one a tree regression)
+          gives the whole operator: \ $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$, for any $g$.
     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
-          intervals and HPD sets.
-    \item The same fit answers much more:
-      \begin{itemize}
-        \item regression ($g(y)=y$), conditional variance ($y$ and $y^2$), tail probabilities;
-        \item dependence: $\kappa\equiv1$ exactly when $X$ and $Y$ are independent, and $\kh$ shows
-              which covariates matter.
-      \end{itemize}
+          hence intervals and HPD sets.
+    \item FSNM's HPD sets follow multimodal shapes, with the best conditional coverage
+          in the bimodal and ring examples.
+    \item The same fit answers more: mean, variance, tail probabilities, and independence
+          ($\kappa\equiv1$, i.e.\ all $\hat\sigma_i\approx0$).
   \end{itemize}
 \end{frame}
 

@@ -40,7 +40,7 @@ def table(df):
     return out
 
 
-SCENARIO_LABELS = {"heteroscedastic": "heteroscedastic 1-D", "bimodal5d": "bimodal 5-D", "tabular40d": "tabular 40-D"}
+SCENARIO_LABELS = {"heteroscedastic": "heteroscedastic 1-D", "bimodal5d": "bimodal 5-D", "tabular40d": "tabular 40-D", "ring": "ring 1-D"}
 
 
 MIN_COVERAGE = 0.88
@@ -162,6 +162,6 @@ if __name__ == "__main__":
         print(summary)
     plot_curves()
     latex_table(df)
-    for scenario in ["bimodal5d", "tabular40d"]:
+    for scenario in ["bimodal5d", "tabular40d", "ring"]:
         latex_scenario_table(df, scenario)
     # fsnm_5d.tex (raw vs smoothed) is written by src/run_smoothed.py

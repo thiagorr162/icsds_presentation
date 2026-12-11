@@ -133,3 +133,24 @@ def _tabular_cdf(y, x):
 
 
 SCENARIOS["tabular40d"] = Scenario("tabular40d", _TAB_CONT + _TAB_BIN, _tabular_sample, _tabular_cdf)
+
+
+# --- ring: (X, Y) on a noisy circle, so Y | X = x has modes at +/- R sqrt(1 - x^2) -------
+# A central interval must cover the empty middle of the ring; an HPD set can follow both arcs.
+
+_RING_R, _RING_SD = 1.2, 0.12
+
+
+def _ring_sample(n, rng, dim=1):
+    x = rng.uniform(-1, 1, size=(n, dim))
+    arc = _RING_R * np.sqrt(1 - x[:, 0] ** 2)
+    sign = np.where(rng.uniform(size=n) < 0.5, -1.0, 1.0)
+    return x, sign * arc + _RING_SD * rng.standard_normal(n)
+
+
+def _ring_cdf(y, x):
+    arc = _RING_R * np.sqrt(1 - x[:, 0] ** 2)
+    return 0.5 * (stats.norm.cdf(y, arc, _RING_SD) + stats.norm.cdf(y, -arc, _RING_SD))
+
+
+SCENARIOS["ring"] = Scenario("ring", 1, _ring_sample, _ring_cdf)
