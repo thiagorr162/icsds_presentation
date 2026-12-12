@@ -294,6 +294,21 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{Comparing methods: conformalize first}
+  \begin{itemize}
+    \item Each method's sets may cover more or less than $90\%$; to compare fairly, we
+          \alert{conformalize} all of them to $90\%$, then compare \alert{sizes}.
+    \item Split conformal: score held-out pairs $(X_i,Y_i)$, not used for fitting, by how atypical $Y_i$ is:
+      \begin{itemize}
+        \item interval score: $s_i=\big|\Fh_{X_i}(Y_i)-\tfrac12\big|$;
+        \item HPD score: $s_i=$ $\Fh_{X_i}$-mass of the bins at least as dense as the bin of $Y_i$;
+        \item $\hat q=$ the $90\%$ quantile of the $s_i$;
+        \item new set at $x$: every $y$ with score $\le\hat q$.
+      \end{itemize}
+    \item Guarantee: $\Prob\big(Y\in\Ch(X)\big)\ge 90\%$ for any $\Fh$, no matter how good it is.
+  \end{itemize}
+\end{frame}
+
 % \begin{frame}{Methods we compare}
 %   \begin{itemize}
 %     \item FSNM, quantile regression forests (QRF), FlexCode, and quantile boosting
@@ -327,12 +342,11 @@
 
 \begin{frame}{Synthetic example: bimodal, comparison}
   \begin{itemize}
-    \item $90\%$ sets on test data, 5 seeds, no calibration.
-    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known;
-          lower is better, bold is best.
+    \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
+    \item Same coverage for every method, so we compare sizes; bold is smallest.
   \end{itemize}
   \centering
-  \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
+  \resizebox{0.8\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
 \end{frame}
 
 \begin{frame}{Synthetic example: tabular}
@@ -365,12 +379,11 @@
 
 \begin{frame}{Synthetic example: tabular, comparison}
   \begin{itemize}
-    \item $90\%$ sets on test data, 5 seeds, no calibration.
-    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known;
-          lower is better, bold is best.
+    \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
+    \item Same coverage for every method, so we compare sizes; bold is smallest.
   \end{itemize}
   \centering
-  \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
+  \resizebox{0.8\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
 \end{frame}
 
 \begin{frame}{Synthetic example: ring}
@@ -389,18 +402,17 @@
   \centering
   \includegraphics[width=0.92\textwidth]{figures/ring.pdf}
   \begin{itemize}
-    \item Similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
+    \item Before calibration: similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Synthetic example: ring, comparison}
   \begin{itemize}
-    \item $90\%$ sets on test data, 5 seeds, no calibration.
-    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known;
-          lower is better, bold is best.
+    \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
+    \item Same coverage for every method, so we compare sizes; bold is smallest.
   \end{itemize}
   \centering
-  \resizebox{\textwidth}{!}{\input{tables/compare_ring.tex}}
+  \resizebox{0.8\textwidth}{!}{\input{tables/compare_ring.tex}}
 \end{frame}
 
 % \begin{frame}{Real data}
@@ -461,8 +473,8 @@
           gives the whole operator: \ $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$, for any $g$.
     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
           hence intervals and HPD sets.
-    \item FSNM's HPD sets follow multimodal shapes, with the best conditional coverage
-          in the bimodal and ring examples.
+    \item FSNM's HPD sets follow multimodal shapes; conformalized to $90\%$, they are
+          as small as the best competitor, and smaller than FlexCode.
     \item The same fit answers more: mean, variance, tail probabilities, and independence
           ($\kappa\equiv1$, i.e.\ all $\hat\sigma_i\approx0$).
   \end{itemize}
@@ -488,6 +500,16 @@
       \end{minipage}}
     \end{column}
   \end{columns}
+\end{frame}
+
+\appendix
+
+\begin{frame}{Backup: conditional coverage of the conformalized sets}
+  \begin{itemize}
+    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known; lower is better.
+  \end{itemize}
+  \centering
+  \resizebox{\textwidth}{!}{\input{tables/condcov_conformal.tex}}
 \end{frame}
 
 \end{document}

@@ -1,12 +1,12 @@
-\begin{tabular}{lcccccc}
+\begin{tabular}{lcccc}
 \toprule
- & \multicolumn{3}{c}{central interval} & \multicolumn{3}{c}{HPD set} \\
-\cmidrule(lr){2-4}\cmidrule(lr){5-7}
-Method & coverage & size & cond.\ err. & coverage & size & cond.\ err. \\
+ & \multicolumn{2}{c}{central interval} & \multicolumn{2}{c}{HPD set} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Method & coverage & size & coverage & size \\
 \midrule
-FSNM & 0.95 & 3.46 & \textbf{0.082} & 0.89 & 2.62 & 0.092 \\
-QRF & 0.92 & 2.91 & 0.083 & 0.81 & 2.34 & 0.130 \\
-FlexCode & 0.99 & 7.89 & 0.096 & 0.96 & 4.78 & \textbf{0.077} \\
-Quantile boosting & 0.82 & 2.37 & 0.114 & -- & -- & -- \\
+FSNM & 0.89 & 2.82 & 0.90 & \textbf{2.75} \\
+QRF & 0.89 & 2.69 & 0.90 & 3.05 \\
+FlexCode & 0.90 & 3.85 & 0.89 & 3.65 \\
+Quantile boosting & 0.90 & \textbf{2.68} & -- & -- \\
 \bottomrule
 \end{tabular}

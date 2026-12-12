@@ -104,7 +104,51 @@ def latex_scenario_table(df, scenario):
             cells += [f"{r.coverage:.2f}", f"{r.width:.2f}", rf"\textbf{{{err}}}" if best[cal] == m else err]
         lines.append(f"{LABELS[m]} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
+    (ROOT / "slides" / "tables" / f"compare_{scenario}_raw.tex").write_text("\n".join(lines) + "\n")
+
+
+def latex_conformal_table(df, scenario):
+    """One scenario, conformalized 90% sets (DCP / CQR intervals, HPD-split): coverage and size.
+    Bold: smallest size in each column."""
+    conf = df[(df.scenario == scenario) & df.calibration.isin(["conformal", "conformal HPD"])]
+    stats = conf.groupby(["method", "calibration"])[["coverage", "width"]].mean()
+    best = {cal: min((stats.loc[(m, cal)].width, m) for m in LABELS if (m, cal) in stats.index)[1]
+            for cal in ["conformal", "conformal HPD"]}
+    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
+             r" & \multicolumn{2}{c}{central interval} & \multicolumn{2}{c}{HPD set} \\",
+             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
+             r"Method & coverage & size & coverage & size \\", r"\midrule"]
+    for m in LABELS:
+        cells = []
+        for cal in ["conformal", "conformal HPD"]:
+            if (m, cal) not in stats.index:
+                cells += ["--"] * 2
+                continue
+            r = stats.loc[(m, cal)]
+            size = f"{r.width:.2f}"
+            cells += [f"{r.coverage:.2f}", rf"\textbf{{{size}}}" if best[cal] == m else size]
+        lines.append(f"{LABELS[m]} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
     (ROOT / "slides" / "tables" / f"compare_{scenario}.tex").write_text("\n".join(lines) + "\n")
+
+
+def latex_condcov_backup(df, scenarios):
+    """Backup: exact conditional coverage error of the conformalized sets, all scenarios."""
+    conf = df[df.scenario.isin(scenarios) & df.calibration.isin(["conformal", "conformal HPD"])]
+    stats = conf.groupby(["scenario", "method", "calibration"]).cond_cov_error.mean()
+    names = {"bimodal5d": "bimodal", "tabular40d": "tabular", "ring": "ring"}
+    lines = [r"\begin{tabular}{l" + "cc" * len(scenarios) + "}", r"\toprule",
+             " & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{names[s]}}}" for s in scenarios) + r" \\",
+             "".join(rf"\cmidrule(lr){{{2 * i + 2}-{2 * i + 3}}}" for i in range(len(scenarios))),
+             "Method & " + " & ".join(["interval", "HPD"] * len(scenarios)) + r" \\", r"\midrule"]
+    for m in LABELS:
+        cells = []
+        for s in scenarios:
+            for cal in ["conformal", "conformal HPD"]:
+                cells.append(f"{stats[(s, m, cal)]:.3f}" if (s, m, cal) in stats.index else "--")
+        lines.append(f"{LABELS[m]} & " + " & ".join(cells) + r" \\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (ROOT / "slides" / "tables" / "condcov_conformal.tex").write_text("\n".join(lines) + "\n")
 
 
 def latex_fsnm_5d(df):
@@ -164,4 +208,6 @@ if __name__ == "__main__":
     latex_table(df)
     for scenario in ["bimodal5d", "tabular40d", "ring"]:
         latex_scenario_table(df, scenario)
+        latex_conformal_table(df, scenario)
+    latex_condcov_backup(df, ["bimodal5d", "tabular40d", "ring"])
     # fsnm_5d.tex (raw vs smoothed) is written by src/run_smoothed.py
