@@ -178,22 +178,22 @@
   \end{itemize}
 \end{frame}
 
-% \begin{frame}{Algorithm (FSNM)}
-%   \begin{itemize}
-%     \item Start from centred $\phi_0,\psi_0$. At each iteration $t$:
-%       \begin{enumerate}
-%         \item \textbf{update $\psi$:} fit a tree on $Y$ to the values $\phi_t(X_i)$, giving
-%               $\widehat m_\phi(y)\approx\E[\phi_t(X)\mid Y=y]$; then
-%               $\psi_{t+1} = (1-\eta)\psi_t + \eta\,\widehat\Sigma_{\phi}^{-1}\widehat m_{\phi}$;
-%         \item \textbf{update $\phi$:} the same with the roles swapped, using the new $\psi_{t+1}$;
-%       \end{enumerate}
-%     \item Stop when the validation loss stops improving.
-%     \item \textbf{Balance} once at the end: change basis $(\phi,\psi)\mapsto(A\phi,A^{-\top}\psi)$,
-%           which keeps $\phi^\top\psi$ and makes the factors orthogonal, recovering the singular basis.
-%     \item Output:
-%       \ $\kh(x,y) = 1+\sum_{i=1}^d \widehat\sigma_i\,\widehat\phi_i(x)\widehat\psi_i(y)$.
-%   \end{itemize}
-% \end{frame}
+\begin{frame}{Algorithm (FSNM)}
+  \begin{itemize}
+    \item Start from centred $\phi_0,\psi_0$. At each iteration $t$:
+      \begin{enumerate}
+        \item \textbf{update $\psi$:} fit a tree on $Y$ to the values $\phi_t(X_i)$, giving
+              $\widehat m_\phi(y)\approx\E[\phi_t(X)\mid Y=y]$; then
+              $\psi_{t+1} = (1-\eta)\psi_t + \eta\,\widehat\Sigma_{\phi}^{-1}\widehat m_{\phi}$;
+        \item \textbf{update $\phi$:} the same with the roles swapped, using the new $\psi_{t+1}$;
+      \end{enumerate}
+    \item Stop when the validation loss stops improving.
+    \item \textbf{Balance} once at the end: change basis $(\phi,\psi)\mapsto(A\phi,A^{-\top}\psi)$,
+          which keeps $\phi^\top\psi$ and makes the factors orthogonal, recovering the singular basis.
+    \item Output:
+      \ $\kh(x,y) = 1+\sum_{i=1}^d \widehat\sigma_i\,\widehat\phi_i(x)\widehat\psi_i(y)$.
+  \end{itemize}
+\end{frame}
 
 % \begin{frame}{Guarantees}
 %   \begin{itemize}
@@ -292,16 +292,18 @@
   \end{itemize}
 \end{frame}
 
-% \begin{frame}{Methods we compare}
-%   \begin{itemize}
-%     \item FSNM, quantile regression forests (QRF), FlexCode, and quantile boosting
-%           (gradient-boosted quantile regression; interval only).
-%     \item Same training and validation data; each method's $90\%$ sets are read directly
-%           from its own estimate, with no calibration.
-%     \item Two synthetic problems with known $P(Y\mid X)$, so conditional coverage can be computed exactly;
-%           5 seeds, $n=5000$ for training.
-%   \end{itemize}
-% \end{frame}
+\begin{frame}{Methods we compare}
+  \begin{itemize}
+    \item FSNM against two methods that also estimate the whole conditional law:
+      \begin{itemize}
+        \item quantile regression forests (QRF);
+        \item FlexCode (series expansion in $y$ with tree coefficients).
+      \end{itemize}
+    \item Same training, validation and calibration data for all methods.
+    \item Synthetic problems with known $P(Y\mid X)$, so conditional coverage is computed exactly;
+          5 seeds, $n=5000$ for training.
+  \end{itemize}
+\end{frame}
 
 \begin{frame}{Synthetic example: bimodal}
   \begin{itemize}
@@ -425,6 +427,43 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{Real data: bike sharing}
+  \begin{itemize}
+    \item Hourly rentals in Washington, D.C. ($n=10886$), a standard benchmark in conformal prediction.
+    \item $X$: hour, weekday, working day, season, weather, temperature, humidity, wind.
+    \item Rentals come in two kinds: \alert{registered} users (mostly commuting) and
+          \alert{casual} users (mostly leisure).
+    \item Two responses:
+      \begin{itemize}
+        \item $Y=$ total rentals, $Y\in\R$: compare with QRF and FlexCode;
+        \item $Y=$ (casual, registered) rentals, $Y\in\R^2$, on a log scale: a joint region.
+      \end{itemize}
+    \item Splits $60/20/10/10$ (train / validation / calibration / test), 5 seeds,
+          all sets conformalized to $90\%$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Real data: total rentals, $Y\in\R$}
+  \begin{itemize}
+    \item Same coverage, so we compare size ($y$ standardized). Bold: smallest.
+  \end{itemize}
+  \centering
+  \input{tables/real_bike.tex}
+  \begin{itemize}
+    \item Here \alert{QRF gives smaller sets}: given $x$, the law of $Y$ is unimodal and skewed,
+          where quantile forests are strong.
+    \item FSNM's sets are still smaller than FlexCode's.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Real data: (casual, registered), $Y\in\R^2$}
+  \centering
+  \includegraphics[width=0.94\textwidth]{figures/bike2d.pdf}
+  \begin{itemize}
+    \item 5 seeds: coverage $0.91$, area $4.4$ (marginal region, the same for every $x$: $13.8$).
+  \end{itemize}
+\end{frame}
+
 % \begin{frame}{Real data}
 %   \begin{itemize}
 %     \item Standard benchmarks from the conformal literature: concrete ($n=1030$, $d=8$),
@@ -477,18 +516,19 @@
 %   \end{itemize}
 % \end{frame}
 
-% \begin{frame}{Takeaways}
-%   \begin{itemize}
-%     \item One fit of $\kh=1+\hat\phi^\top\hat\psi$ (functional Newton steps, each one a tree regression)
-%           gives the whole operator: \ $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$, for any $g$.
-%     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
-%           hence intervals and HPD sets.
-%     \item FSNM's HPD sets follow multimodal shapes; conformalized to $90\%$, they are
-%           as small as the best competitor, and smaller than FlexCode.
-%     \item The same fit answers more: mean, variance, tail probabilities, and independence
-%           ($\kappa\equiv1$, i.e.\ all $\hat\sigma_i\approx0$).
-%   \end{itemize}
-% \end{frame}
+\begin{frame}{Takeaways}
+  \begin{itemize}
+    \item One fit of $\kh=1+\hat\phi^\top\hat\psi$ (functional Newton steps, each one a tree regression)
+          gives the whole operator:
+          \[ \hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i), \quad\text{for any } g. \]
+    \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
+          hence intervals and HPD sets.
+    \item Conformalized to $90\%$, FSNM's HPD sets were the smallest in all three comparisons,
+          and the same fit gives regions when $Y\in\R^2$.
+    \item The same fit answers more: mean, variance, tail probabilities, and independence
+          ($\kappa\equiv1$, i.e.\ all $\hat\sigma_i\approx0$).
+  \end{itemize}
+\end{frame}
 
 \begin{frame}[standout]
   Thank you!
