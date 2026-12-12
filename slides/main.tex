@@ -195,46 +195,29 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Guarantees}
-  \begin{itemize}
-    \item \textbf{Descent:} if each tree captures a fixed fraction of the Newton step,
-          the loss decreases and the iterates approach a stationary point at rate $O(1/T)$.
-    \item \textbf{No bad local minima:} every non-degenerate local minimum is a best
-          rank-$d$ approximation, so it recovers the leading singular structure.
-    \item \textbf{Generalisation:} the empirical loss is uniformly close to the population loss
-          over the fitted class of trees.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Guarantees}
+%   \begin{itemize}
+%     \item \textbf{Descent:} if each tree captures a fixed fraction of the Newton step,
+%           the loss decreases and the iterates approach a stationary point at rate $O(1/T)$.
+%     \item \textbf{No bad local minima:} every non-degenerate local minimum is a best
+%           rank-$d$ approximation, so it recovers the leading singular structure.
+%     \item \textbf{Generalisation:} the empirical loss is uniformly close to the population loss
+%           over the fitted class of trees.
+%   \end{itemize}
+% \end{frame}
 
 \begin{frame}{Quick example: a known rank-3 kernel}
   \begin{itemize}
-    \item $X,Y\sim\mathrm{Unif}[-1,1]$ and
-      \[
-        \kappa(x,y) = 1+\sum_{j=1}^3\sigma_j\,e_j(x)\,e_j(y),
-        \qquad
-        e_j\in\{\sqrt2\sin\pi t,\ \sqrt2\cos\pi t,\ \sqrt2\sin 2\pi t\}.
-      \]
-    \item FSNM with rank $d=3$ and trees, trained on $10{,}000$ pairs.
-    \item Singular values, true and estimated:
-      \begin{center}
-        \begin{tabular}{lccc}
-          \toprule
-                    & $\sigma_1$ & $\sigma_2$ & $\sigma_3$ \\
-          \midrule
-          True      & 0.180 & 0.160 & 0.120 \\
-          FSNM      & 0.169 & 0.139 & 0.112 \\
-          \bottomrule
-        \end{tabular}
-      \end{center}
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Quick example: the fitted kernel}
-  \begin{itemize}
-    \item Left to right: true $\kappa$, FSNM estimate $\kh$, and the error $\kh-\kappa$.
+    \item $X,Y\sim\mathrm{Unif}[-1,1]$, \
+          $\kappa(x,y) = 1+\sum_{j=1}^3\sigma_j\,e_j(x)\,e_j(y)$, \
+          $e_j\in\{\sqrt2\sin\pi t,\ \sqrt2\cos\pi t,\ \sqrt2\sin 2\pi t\}$.
+    \item FSNM, rank $3$, trees, $10{,}000$ pairs: \
+          $\hat\sigma=(0.169,\,0.139,\,0.112)$ vs.\ $\sigma=(0.180,\,0.160,\,0.120)$.
   \end{itemize}
   \centering
-  \includegraphics[width=0.95\textwidth]{figures/00_rank3_close_spectrum.pdf}
+  \includegraphics[width=0.85\textwidth]{figures/00_rank3_close_spectrum.pdf}
+
+  {\small Left to right: true $\kappa$, FSNM estimate $\kh$, and the error $\kh-\kappa$.}
 \end{frame}
 
 \begin{frame}[standout]
@@ -343,10 +326,11 @@
 \begin{frame}{Synthetic example: bimodal, comparison}
   \begin{itemize}
     \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
-    \item Same coverage for every method, so we compare sizes; bold is smallest.
+    \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
+          (exact, the law is known). Bold: best, and ties (mean $\pm$ sd over seeds overlap).
   \end{itemize}
   \centering
-  \resizebox{0.8\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
+  \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
 \end{frame}
 
 \begin{frame}{Synthetic example: tabular}
@@ -380,10 +364,11 @@
 \begin{frame}{Synthetic example: tabular, comparison}
   \begin{itemize}
     \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
-    \item Same coverage for every method, so we compare sizes; bold is smallest.
+    \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
+          (exact, the law is known). Bold: best, and ties (mean $\pm$ sd over seeds overlap).
   \end{itemize}
   \centering
-  \resizebox{0.8\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
+  \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
 \end{frame}
 
 \begin{frame}{Synthetic example: ring}
@@ -409,10 +394,35 @@
 \begin{frame}{Synthetic example: ring, comparison}
   \begin{itemize}
     \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
-    \item Same coverage for every method, so we compare sizes; bold is smallest.
+    \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
+          (exact, the law is known). Bold: best, and ties (mean $\pm$ sd over seeds overlap).
   \end{itemize}
   \centering
-  \resizebox{0.8\textwidth}{!}{\input{tables/compare_ring.tex}}
+  \resizebox{\textwidth}{!}{\input{tables/compare_ring.tex}}
+\end{frame}
+
+\begin{frame}{Synthetic example: $Y\in\R^2$}
+  \begin{itemize}
+    \item $X\sim\mathrm{Unif}[-1,1]^5$; \ $Y$ on a noisy circle whose radius and centre depend on $x$:
+          \[
+            Y=c(x)+r(x)\,(\cos T,\sin T)+0.1\,\varepsilon,\qquad
+            r(x)=1+0.5x_1,\quad c(x)=(0.5x_2,\,0),
+          \]
+          with $T\sim\mathrm{Unif}[0,2\pi)$, $\varepsilon\sim\mathcal N(0,I_2)$.
+    \item No interval in $\R^2$: a prediction set is a \alert{region}, and its size is its \alert{area}.
+    \item Same fit, $g=$ indicator of a grid cell $A$:
+          \ $\hat\Prob(Y\in A\mid x)=\frac1n\sum_{i=1}^n\1[Y_i\in A]\,\kh(x,Y_i)$;
+          the HPD region is the heaviest cells, conformalized to $90\%$.
+    \item QRF, FlexCode and quantile boosting work with a scalar $Y$: none gives a region in $\R^2$ directly.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: $Y\in\R^2$, true vs estimated}
+  \centering
+  \includegraphics[height=0.7\textheight]{figures/ring2d.pdf}
+  \begin{itemize}
+    \item 5 seeds: coverage $0.90$, area $4.05$ (true HPD region: $2.10$); the hole is left out.
+  \end{itemize}
 \end{frame}
 
 % \begin{frame}{Real data}
@@ -485,14 +495,14 @@
 
   \vspace{6mm}
   \begin{columns}[T]
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.38\textwidth}
       \centering
       \colorbox{white}{\begin{minipage}[c][3.9cm][c]{4.6cm}\centering
         {\color{black}\qrcode[height=2.5cm]{https://arxiv.org/abs/2609.35598}}\\[2mm]
         \includegraphics[height=0.8cm]{figures/arxiv-logo.pdf}
       \end{minipage}}
     \end{column}
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.38\textwidth}
       \centering
       \colorbox{white}{\begin{minipage}[c][3.9cm][c]{4.6cm}\centering
         {\color{black}\qrcode[height=2.5cm]{https://www.pipges.ufscar.br/}}\\[2mm]
@@ -502,14 +512,14 @@
   \end{columns}
 \end{frame}
 
-\appendix
+% \appendix
 
-\begin{frame}{Backup: conditional coverage of the conformalized sets}
-  \begin{itemize}
-    \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known; lower is better.
-  \end{itemize}
-  \centering
-  \resizebox{\textwidth}{!}{\input{tables/condcov_conformal.tex}}
-\end{frame}
+% \begin{frame}{Backup: conditional coverage of the conformalized sets}
+%   \begin{itemize}
+%     \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known; lower is better.
+%   \end{itemize}
+%   \centering
+%   \resizebox{\textwidth}{!}{\input{tables/condcov_conformal.tex}}
+% \end{frame}
 
 \end{document}

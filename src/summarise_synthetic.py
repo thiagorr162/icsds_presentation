@@ -108,25 +108,34 @@ def latex_scenario_table(df, scenario):
 
 
 def latex_conformal_table(df, scenario):
-    """One scenario, conformalized 90% sets (DCP / CQR intervals, HPD-split): coverage and size.
-    Bold: smallest size in each column."""
+    """One scenario, conformalized 90% sets (DCP / CQR intervals, HPD-split): coverage, size and exact
+    conditional coverage error. Bold: best mean in each block, plus ties (mean +/- sd over seeds overlap)."""
     conf = df[(df.scenario == scenario) & df.calibration.isin(["conformal", "conformal HPD"])]
-    stats = conf.groupby(["method", "calibration"])[["coverage", "width"]].mean()
-    best = {cal: min((stats.loc[(m, cal)].width, m) for m in LABELS if (m, cal) in stats.index)[1]
-            for cal in ["conformal", "conformal HPD"]}
-    lines = [r"\begin{tabular}{lcccc}", r"\toprule",
-             r" & \multicolumn{2}{c}{central interval} & \multicolumn{2}{c}{HPD set} \\",
-             r"\cmidrule(lr){2-3}\cmidrule(lr){4-5}",
-             r"Method & coverage & size & coverage & size \\", r"\midrule"]
+    stats = conf.groupby(["method", "calibration"])[["coverage", "width", "cond_cov_error"]].mean()
+    sd = conf.groupby(["method", "calibration"])[["width", "cond_cov_error"]].std()
+    # bold: the best mean, and every method whose mean +/- sd (over seeds) overlaps it
+    best = {}
+    for cal in ["conformal", "conformal HPD"]:
+        for k in ["width", "cond_cov_error"]:
+            ms = [m for m in LABELS if (m, cal) in stats.index]
+            top = min(ms, key=lambda m: stats.loc[(m, cal)][k])
+            best[(cal, k)] = {m for m in ms if stats.loc[(m, cal)][k] - sd.loc[(m, cal)][k]
+                              <= stats.loc[(top, cal)][k] + sd.loc[(top, cal)][k]}
+    lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
+             r" & \multicolumn{3}{c}{central interval} & \multicolumn{3}{c}{HPD set} \\",
+             r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
+             r"Method & coverage & size & cond.\ err. & coverage & size & cond.\ err. \\", r"\midrule"]
     for m in LABELS:
         cells = []
         for cal in ["conformal", "conformal HPD"]:
             if (m, cal) not in stats.index:
-                cells += ["--"] * 2
+                cells += ["--"] * 3
                 continue
             r = stats.loc[(m, cal)]
-            size = f"{r.width:.2f}"
-            cells += [f"{r.coverage:.2f}", rf"\textbf{{{size}}}" if best[cal] == m else size]
+            size, err = f"{r.width:.2f}", f"{r.cond_cov_error:.3f}"
+            cells += [f"{r.coverage:.2f}",
+                      rf"\textbf{{{size}}}" if m in best[(cal, "width")] else size,
+                      rf"\textbf{{{err}}}" if m in best[(cal, "cond_cov_error")] else err]
         lines.append(f"{LABELS[m]} & " + " & ".join(cells) + r" \\")
     lines += [r"\bottomrule", r"\end{tabular}"]
     (ROOT / "slides" / "tables" / f"compare_{scenario}.tex").write_text("\n".join(lines) + "\n")
