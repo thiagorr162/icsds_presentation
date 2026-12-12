@@ -178,22 +178,22 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Algorithm (FSNM)}
-  \begin{itemize}
-    \item Start from centred $\phi_0,\psi_0$. At each iteration $t$:
-      \begin{enumerate}
-        \item \textbf{update $\psi$:} fit a tree on $Y$ to the values $\phi_t(X_i)$, giving
-              $\widehat m_\phi(y)\approx\E[\phi_t(X)\mid Y=y]$; then
-              $\psi_{t+1} = (1-\eta)\psi_t + \eta\,\widehat\Sigma_{\phi}^{-1}\widehat m_{\phi}$;
-        \item \textbf{update $\phi$:} the same with the roles swapped, using the new $\psi_{t+1}$;
-      \end{enumerate}
-    \item Stop when the validation loss stops improving.
-    \item \textbf{Balance} once at the end: change basis $(\phi,\psi)\mapsto(A\phi,A^{-\top}\psi)$,
-          which keeps $\phi^\top\psi$ and makes the factors orthogonal, recovering the singular basis.
-    \item Output:
-      \ $\kh(x,y) = 1+\sum_{i=1}^d \widehat\sigma_i\,\widehat\phi_i(x)\widehat\psi_i(y)$.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Algorithm (FSNM)}
+%   \begin{itemize}
+%     \item Start from centred $\phi_0,\psi_0$. At each iteration $t$:
+%       \begin{enumerate}
+%         \item \textbf{update $\psi$:} fit a tree on $Y$ to the values $\phi_t(X_i)$, giving
+%               $\widehat m_\phi(y)\approx\E[\phi_t(X)\mid Y=y]$; then
+%               $\psi_{t+1} = (1-\eta)\psi_t + \eta\,\widehat\Sigma_{\phi}^{-1}\widehat m_{\phi}$;
+%         \item \textbf{update $\phi$:} the same with the roles swapped, using the new $\psi_{t+1}$;
+%       \end{enumerate}
+%     \item Stop when the validation loss stops improving.
+%     \item \textbf{Balance} once at the end: change basis $(\phi,\psi)\mapsto(A\phi,A^{-\top}\psi)$,
+%           which keeps $\phi^\top\psi$ and makes the factors orthogonal, recovering the singular basis.
+%     \item Output:
+%       \ $\kh(x,y) = 1+\sum_{i=1}^d \widehat\sigma_i\,\widehat\phi_i(x)\widehat\psi_i(y)$.
+%   \end{itemize}
+% \end{frame}
 
 % \begin{frame}{Guarantees}
 %   \begin{itemize}
@@ -327,7 +327,7 @@
   \begin{itemize}
     \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
     \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
-          (exact, the law is known). Bold: best, and ties (mean $\pm$ sd over seeds overlap).
+          (exact, the law is known). Bold: best.
   \end{itemize}
   \centering
   \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
@@ -365,7 +365,7 @@
   \begin{itemize}
     \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
     \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
-          (exact, the law is known). Bold: best, and ties (mean $\pm$ sd over seeds overlap).
+          (exact, the law is known). Bold: best.
   \end{itemize}
   \centering
   \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
@@ -395,7 +395,7 @@
   \begin{itemize}
     \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
     \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
-          (exact, the law is known). Bold: best, and ties (mean $\pm$ sd over seeds overlap).
+          (exact, the law is known). Bold: best.
   \end{itemize}
   \centering
   \resizebox{\textwidth}{!}{\input{tables/compare_ring.tex}}
@@ -413,7 +413,7 @@
     \item Same fit, $g=$ indicator of a grid cell $A$:
           \ $\hat\Prob(Y\in A\mid x)=\frac1n\sum_{i=1}^n\1[Y_i\in A]\,\kh(x,Y_i)$;
           the HPD region is the heaviest cells, conformalized to $90\%$.
-    \item QRF, FlexCode and quantile boosting work with a scalar $Y$: none gives a region in $\R^2$ directly.
+    \item QRF and FlexCode work with a scalar $Y$: none gives a region in $\R^2$ directly.
   \end{itemize}
 \end{frame}
 

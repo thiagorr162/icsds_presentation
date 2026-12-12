@@ -44,7 +44,7 @@ SCENARIO_LABELS = {"heteroscedastic": "heteroscedastic 1-D", "bimodal5d": "bimod
 
 
 MIN_COVERAGE = 0.88
-LABELS = {"FSNM": "FSNM", "QRF": "QRF", "FlexCode": "FlexCode", "CQR": "Quantile boosting"}
+LABELS = {"FSNM": "FSNM", "QRF": "QRF", "FlexCode": "FlexCode"}  # , "CQR": "Quantile boosting"
 
 
 def latex_table(df):
@@ -109,18 +109,16 @@ def latex_scenario_table(df, scenario):
 
 def latex_conformal_table(df, scenario):
     """One scenario, conformalized 90% sets (DCP / CQR intervals, HPD-split): coverage, size and exact
-    conditional coverage error. Bold: best mean in each block, plus ties (mean +/- sd over seeds overlap)."""
+    conditional coverage error. Bold: best mean in each block."""
     conf = df[(df.scenario == scenario) & df.calibration.isin(["conformal", "conformal HPD"])]
     stats = conf.groupby(["method", "calibration"])[["coverage", "width", "cond_cov_error"]].mean()
-    sd = conf.groupby(["method", "calibration"])[["width", "cond_cov_error"]].std()
-    # bold: the best mean, and every method whose mean +/- sd (over seeds) overlaps it
+    # bold: the best mean in each block
     best = {}
     for cal in ["conformal", "conformal HPD"]:
         for k in ["width", "cond_cov_error"]:
             ms = [m for m in LABELS if (m, cal) in stats.index]
             top = min(ms, key=lambda m: stats.loc[(m, cal)][k])
-            best[(cal, k)] = {m for m in ms if stats.loc[(m, cal)][k] - sd.loc[(m, cal)][k]
-                              <= stats.loc[(top, cal)][k] + sd.loc[(top, cal)][k]}
+            best[(cal, k)] = {top}
     lines = [r"\begin{tabular}{lcccccc}", r"\toprule",
              r" & \multicolumn{3}{c}{central interval} & \multicolumn{3}{c}{HPD set} \\",
              r"\cmidrule(lr){2-4}\cmidrule(lr){5-7}",
