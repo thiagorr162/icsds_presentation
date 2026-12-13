@@ -528,32 +528,32 @@
 
 % =====================================================================
 
-\begin{frame}[standout]
-  Beyond prediction sets
-\end{frame}
+% \begin{frame}[standout]
+%   Beyond prediction sets
+% \end{frame}
 
-\begin{frame}{One fit, many queries}
-  \begin{itemize}
-    \item Same $\kh$, different $g$: \ $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$, no refitting.
-  \end{itemize}
-  \centering
-  \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
-  \begin{itemize}
-    \item 1-D bimodal example: mean, standard deviation and a tail probability.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{One fit, many queries}
+%   \begin{itemize}
+%     \item Same $\kh$, different $g$: \ $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$, no refitting.
+%   \end{itemize}
+%   \centering
+%   \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
+%   \begin{itemize}
+%     \item 1-D bimodal example: mean, standard deviation and a tail probability.
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Independence: is $\kappa\approx1$?}
-  \begin{itemize}
-    \item $X\perp Y$ \ $\iff$ \ $\kappa\equiv1$ \ $\iff$ \ all $\sigma_i=0$: test independence with the fitted $\hat\sigma_i$.
-    \item $X\sim\mathrm{Unif}[-1,1]$, $Y=X^2+\varepsilon$: \ $\mathrm{Cov}(X,Y)=0$, but $Y$ depends on $X$.
-  \end{itemize}
-  \centering
-  \includegraphics[width=0.85\textwidth]{figures/independence.png}
-  \begin{itemize}
-    \item Pearson $r=0.026$; FSNM finds $\hat\sigma=(0.725,\,0.354,\,0.141)$, far from $0$.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Independence: is $\kappa\approx1$?}
+%   \begin{itemize}
+%     \item $X\perp Y$ \ $\iff$ \ $\kappa\equiv1$ \ $\iff$ \ all $\sigma_i=0$: test independence with the fitted $\hat\sigma_i$.
+%     \item $X\sim\mathrm{Unif}[-1,1]$, $Y=X^2+\varepsilon$: \ $\mathrm{Cov}(X,Y)=0$, but $Y$ depends on $X$.
+%   \end{itemize}
+%   \centering
+%   \includegraphics[width=0.85\textwidth]{figures/independence.png}
+%   \begin{itemize}
+%     \item Pearson $r=0.026$; FSNM finds $\hat\sigma=(0.725,\,0.354,\,0.141)$, far from $0$.
+%   \end{itemize}
+% \end{frame}
 
 % \begin{frame}{Which covariates matter? Conditional independence}
 %   \begin{itemize}
@@ -576,8 +576,7 @@
           hence intervals and HPD sets.
     \item Conformalized to $90\%$, FSNM's HPD sets were the smallest in the three synthetic comparisons
           (on bike data, QRF was smaller); the same fit gives regions when $Y\in\R^2$.
-    \item The same fit answers more: mean, variance, tail probabilities, $X\mid Y$, and independence
-          ($\kappa\equiv1$, i.e.\ all $\hat\sigma_i\approx0$).
+    \item The same fit answers more queries with no refitting, e.g.\ moments and $X\mid Y$.
   \end{itemize}
 \end{frame}
 
