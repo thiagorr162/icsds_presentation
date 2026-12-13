@@ -151,7 +151,7 @@
       \[
         \begin{aligned}
           \nabla_\phi L(x) &= 2\Sigma_\psi\phi(x) - 2\,\E[\psi(Y)\mid X=x],\\
-          \nabla_\psi L(y) &= 2\Sigma_\phi\psi(y) - 2\,\E[\phi(X)\mid Y=y].
+          \nabla_\psi L(y) &= 2\Sigma_\phi\psi(y) - 2\,\E[\phi(X)\mid Y=y],
         \end{aligned}
       \]
       where $\Sigma_\phi=\E[\phi(X)\phi(X)^\top]$ and $\Sigma_\psi=\E[\psi(Y)\psi(Y)^\top]$.
@@ -182,10 +182,10 @@
   \begin{itemize}
     \item Start from centred $\phi_0,\psi_0$. At each iteration $t$:
       \begin{enumerate}
-        \item \textbf{update $\psi$:} fit a tree on $Y$ to the values $\phi_t(X_i)$, giving
-              $\widehat m_\phi(y)\approx\E[\phi_t(X)\mid Y=y]$; then
-              $\psi_{t+1} = (1-\eta)\psi_t + \eta\,\widehat\Sigma_{\phi}^{-1}\widehat m_{\phi}$;
-        \item \textbf{update $\phi$:} the same with the roles swapped, using the new $\psi_{t+1}$;
+        \item \textbf{update $\phi$:} fit a tree on $X$ to the values $\psi_t(Y_i)$, giving
+              $\widehat m_\psi(x)\approx\E[\psi_t(Y)\mid X=x]$; then
+              $\phi_{t+1} = (1-\eta)\phi_t + \eta\,\widehat\Sigma_{\psi}^{-1}\widehat m_{\psi}$;
+        \item \textbf{update $\psi$:} the same with the roles swapped, using the new $\phi_{t+1}$;
       \end{enumerate}
     \item Stop when the validation loss stops improving.
     \item \textbf{Balance} once at the end: change basis $(\phi,\psi)\mapsto(A\phi,A^{-\top}\psi)$,
@@ -305,6 +305,21 @@
   \end{itemize}
 \end{frame}
 
+\begin{frame}{The other direction: $X\mid Y$ from the same fit}
+  \begin{itemize}
+    \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator:
+          \[ \E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y), \]
+          with no refitting.
+    \item $f=\1[X_j\le t]$: conditional CDF of a covariate given the response, hence intervals and HPD sets.
+    \item Uses:
+      \begin{itemize}
+        \item inverse problems: which $x$ are compatible with an observed $y$?
+        \item simulation-based inference: with $X=\theta\sim$ prior and $Y=$ simulated data,
+              \ $p(\theta\mid y)=\kappa(\theta,y)\,p(\theta)$.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Synthetic example: bimodal}
   \begin{itemize}
     \item $X\sim\mathrm{Unif}[-1,1]^5$; given $X=x$, $Y$ is a mixture of two Gaussians:
@@ -333,6 +348,15 @@
   \end{itemize}
   \centering
   \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
+\end{frame}
+
+\begin{frame}{Synthetic example: bimodal, $X\mid Y$}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/reverse_bimodal5d.pdf}
+  \begin{itemize}
+    \item Same fit, read in the other direction: covariates given the response.
+    \item The means of $x_1,x_2$ given $y$ are recovered, and the noise covariate stays flat.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Synthetic example: tabular}
@@ -373,6 +397,15 @@
   \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
 \end{frame}
 
+\begin{frame}{Synthetic example: tabular, $X\mid Y$}
+  \centering
+  \includegraphics[width=\textwidth]{figures/reverse_tabular40d.pdf}
+  \begin{itemize}
+    \item Relevant covariates follow the truth, including the binary $b_1,b_3$
+          (shown: $x_2,b_1,b_3$); the 33 noise ones stay flat.
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Synthetic example: ring}
   \begin{itemize}
     \item $X\sim\mathrm{Unif}[-1,1]$; given $X=x$, $Y$ sits on one of the two arcs of a noisy circle:
@@ -403,6 +436,15 @@
   \resizebox{\textwidth}{!}{\input{tables/compare_ring.tex}}
 \end{frame}
 
+\begin{frame}{Synthetic example: ring, $X\mid Y$}
+  \centering
+  \includegraphics[width=0.8\textwidth]{figures/ring_reverse.pdf}
+  \begin{itemize}
+    \item $X\mid Y=y$ is bimodal, at $\pm\sqrt{1-(y/1.2)^2}$: recovered from the fit of $Y\mid X$.
+    \item 90\% HPD set of $X\mid y$, conformalized: coverage $0.90$.
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Synthetic example: $Y\in\R^2$}
   \begin{itemize}
     \item $X\sim\mathrm{Unif}[-1,1]^5$; \ $Y$ on a noisy circle whose radius and centre depend on $x$:
@@ -424,6 +466,15 @@
   \includegraphics[height=0.7\textheight]{figures/ring2d.pdf}
   \begin{itemize}
     \item 5 seeds: coverage $0.90$, area $4.05$ (true HPD region: $2.10$); the hole is left out.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: $Y\in\R^2$, $X\mid Y$}
+  \centering
+  \includegraphics[height=0.62\textheight]{figures/ring2d_reverse.pdf}
+  \begin{itemize}
+    \item $\E[x_1\mid y]$: large radius $\Leftrightarrow$ $y$ far from the centre; recovered.
+    \item $\E[x_2\mid y]$: centre shift recovered at the sides, not inside the ring.
   \end{itemize}
 \end{frame}
 
@@ -523,9 +574,9 @@
           \[ \hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i), \quad\text{for any } g. \]
     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
           hence intervals and HPD sets.
-    \item Conformalized to $90\%$, FSNM's HPD sets were the smallest in all three comparisons,
-          and the same fit gives regions when $Y\in\R^2$.
-    \item The same fit answers more: mean, variance, tail probabilities, and independence
+    \item Conformalized to $90\%$, FSNM's HPD sets were the smallest in the three synthetic comparisons
+          (on bike data, QRF was smaller); the same fit gives regions when $Y\in\R^2$.
+    \item The same fit answers more: mean, variance, tail probabilities, $X\mid Y$, and independence
           ($\kappa\equiv1$, i.e.\ all $\hat\sigma_i\approx0$).
   \end{itemize}
 \end{frame}

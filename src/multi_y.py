@@ -217,10 +217,52 @@ def figure():
     print("wrote", out)
 
 
+def figure_reverse():
+    """X | Y with the same fit: E[x_j | y] over the y-plane, true (Monte Carlo) vs FSNM, for x1
+    (radius), x2 (centre) and x3 (noise). Writes slides/figures/ring2d_reverse.pdf."""
+    (x, y), (xv, yv), _, _ = data(0)
+    fsnm = fit_cached(FSNM2D(), "ring2d_s0_fsnm", x, y, xv, yv)
+    edges = np.linspace(-2.2, 2.2, 23)
+    m = len(edges) - 1
+    centres = (edges[:-1] + edges[1:]) / 2
+    yc = np.stack(np.meshgrid(centres, centres, indexing="ij"), -1).reshape(-1, 2)
+    w = np.clip(1 + (fsnm.psi.predict(yc) * fsnm.sv) @ fsnm.phi.predict(x).T, 0, None)
+    w /= w.sum(axis=1, keepdims=True)
+    xm, ym = sample(2_000_000, np.random.default_rng(99))
+    i = np.searchsorted(edges, ym[:, 0], side="right") - 1
+    j = np.searchsorted(edges, ym[:, 1], side="right") - 1
+    ok = (i >= 0) & (i < m) & (j >= 0) & (j < m)
+    cell = (i * m + j)[ok]
+    count = np.bincount(cell, minlength=m * m)
+    rare = count < 200  # cells the data almost never reach: left blank
+    fig, axes = plt.subplots(2, 3, figsize=(9, 6.2), constrained_layout=True)
+    for col, (k, label) in enumerate([(0, "$x_1$ (radius)"), (1, "$x_2$ (centre)"), (2, "$x_3$ (noise)")]):
+        true = np.bincount(cell, weights=xm[ok, k], minlength=m * m) / np.maximum(count, 1)
+        est = w @ x[:, k]
+        for row, vals in enumerate([true, est]):
+            ax = axes[row, col]
+            im = ax.pcolormesh(edges, edges, np.where(rare, np.nan, vals).reshape(m, m).T,
+                               cmap="RdBu_r", vmin=-0.6, vmax=0.6, rasterized=True)
+            ax.set_aspect("equal")
+            ax.set_xticks([-2, 0, 2])
+            ax.set_yticks([-2, 0, 2])
+        axes[0, col].set_title(f"E[{label}$\\mid y$]", fontsize=12)
+    axes[0, 0].set_ylabel("true", fontsize=12)
+    axes[1, 0].set_ylabel("FSNM", fontsize=12)
+    fig.colorbar(im, ax=axes, shrink=0.6)
+    out = ROOT / "slides" / "figures" / "ring2d_reverse.pdf"
+    fig.savefig(out, bbox_inches="tight")
+    print("wrote", out)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
+    parser.add_argument("--reverse", action="store_true", help="only the X | Y figure")
     args = parser.parse_args()
+    if args.reverse:
+        figure_reverse()
+        raise SystemExit
     rows = [r for s in args.seeds for r in run(s)]
     summary(pd.DataFrame(rows))
     figure()
