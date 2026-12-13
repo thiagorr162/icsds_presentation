@@ -285,6 +285,12 @@
     \item \alert{FlexCode}: expands the conditional density in a basis of $y$,
           and fits each coefficient by regression (here with boosted trees, XGBoost).\\
           {\small Izbicki and Lee, \emph{Electronic Journal of Statistics}, 2017.}
+    \item Metrics of the $90\%$ sets, on test data:
+      \begin{itemize}
+        \item coverage, and size;
+        \item conditional coverage error, exact when the law is known:
+              $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$.
+      \end{itemize}
   \end{itemize}
 \end{frame}
 
@@ -327,13 +333,11 @@
 \end{frame}
 
 \begin{frame}{Synthetic example: bimodal, comparison}
-  \begin{itemize}
-    \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
-    \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
-          (exact, the law is known). Bold: best.
-  \end{itemize}
   \centering
   \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
+  \begin{itemize}
+    \item All cover $90\%$; FSNM has the smallest HPD sets, QRF the smallest intervals and the lowest cond.\ err.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{The other direction: $X\mid Y$ from the same fit}
@@ -370,6 +374,31 @@
   \begin{itemize}
     \item Bimodal example with one covariate: true (black) vs FSNM (blue) mean, standard deviation
           and $\Prob(Y>1\mid x)$, as functions of $x$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Independence: $\kappa\approx1$}
+  \begin{itemize}
+    \item Since $\kappa(x,y)=p(y\mid x)/p(y)$, averaging $\kappa$ over the other covariates gives
+          \[
+            \begin{aligned}
+              \E\big[\kappa(X,y)\mid X_j=t\big]
+              &=\frac{1}{p(y)}\int p(y\mid t,x_{-j})\,p(x_{-j}\mid t)\,dx_{-j}\\
+              &=\frac{1}{p(y)}\int p(y,x_{-j}\mid t)\,dx_{-j}
+              =\frac{p(y\mid X_j=t)}{p(y)},
+            \end{aligned}
+          \]
+          with $x_{-j}$ the other covariates. So $Y\perp X_j$ \ $\iff$ \ $\E\big[\kappa(X,y)\mid X_j=t\big]=1$ for all $t,y$.
+    \item We can use this to test independence of $Y$ and each covariate, with the same fit $\kh$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: bimodal, independence}
+  \centering
+  \includegraphics[height=0.59\textheight]{figures/independence_bimodal5d.pdf}
+  \begin{itemize}
+    \item $\E[\kappa(X,y)\mid X_j=t]$ for $x_1$ (enters the law) and $x_3$ (noise), true (top) vs FSNM (bottom); white $=1$.
+    \item Mean distance to $1$: $0.55$ for $x_1$, $0.53$ for $x_2$, at most $0.05$ for the noise $x_3,x_4,x_5$.
   \end{itemize}
 \end{frame}
 
@@ -442,13 +471,11 @@
 \end{frame}
 
 \begin{frame}{Synthetic example: ring, comparison}
-  \begin{itemize}
-    \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
-    \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
-          (exact, the law is known). Bold: best.
-  \end{itemize}
   \centering
   \resizebox{\textwidth}{!}{\input{tables/compare_ring.tex}}
+  \begin{itemize}
+    \item HPD sets are less than half the size of intervals; FSNM's are the smallest, QRF's very close.
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Synthetic example: ring, $X\mid Y$}
@@ -527,15 +554,10 @@
 \end{frame}
 
 \begin{frame}{Real data: total rentals, $Y\in\R$}
-  \begin{itemize}
-    \item Same coverage, so we compare size ($y$ standardized). Bold: smallest.
-  \end{itemize}
   \centering
   \input{tables/real_bike.tex}
   \begin{itemize}
-    \item Here \alert{QRF gives smaller sets}: given $x$, the law of $Y$ is unimodal and skewed,
-          where quantile forests are strong.
-    \item FSNM's sets are still smaller than FlexCode's.
+    \item All cover $90\%$; \alert{QRF gives the smallest sets} ($y$ standardized), FSNM is second, FlexCode last.
   \end{itemize}
 \end{frame}
 
