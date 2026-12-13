@@ -255,11 +255,45 @@ def figure_reverse():
     print("wrote", out)
 
 
+def figure_queries():
+    """Same fit, three choices of g: E[Y_1 | x] along x2 (centre), E[|Y| | x] along x1 (radius),
+    P(|Y| > 1.2 | x) along x1. Truth by Monte Carlo at each x. Writes slides/figures/queries_ring2d.pdf."""
+    (x, y), (xv, yv), _, _ = data(0)
+    fsnm = fit_cached(FSNM2D(), "ring2d_s0_fsnm", x, y, xv, yv)
+    grid = np.linspace(-1, 1, 81)
+    rng = np.random.default_rng(7)
+    queries = [(1, lambda t: t[:, 0], r"$g(y)=y_1$: $\ \mathbb{E}[Y_1\mid x]$", "$x_2$"),
+               (0, lambda t: np.linalg.norm(t, axis=1), r"$g(y)=\|y\|$: $\ \mathbb{E}[\|Y\|\mid x]$", "$x_1$"),
+               (0, lambda t: (np.linalg.norm(t, axis=1) > 1.2).astype(float),
+                r"$g(y)=\mathbf{1}[\|y\|>1.2]$: $\ \mathbb{P}(\|Y\|>1.2\mid x)$", "$x_1$")]
+    fig, axes = plt.subplots(1, 3, figsize=(10, 3.3), constrained_layout=True)
+    for ax, (coord, g, title, xlabel) in zip(axes, queries):
+        xp = np.zeros((len(grid), DIM))
+        xp[:, coord] = grid
+        kappa = 1 + (fsnm.phi.predict(xp) * fsnm.sv) @ fsnm.psi_train.T
+        est = kappa @ g(y) / len(y)
+        true = np.array([g(sample_y(np.repeat(xp[k:k + 1], 20000, axis=0), rng)).mean() for k in range(len(grid))])
+        ax.plot(grid, true, color="#333333", lw=2, label="truth")
+        ax.plot(grid, est, color="#257de0", lw=2, label="FSNM, same fit")
+        ax.set_title(title, fontsize=12)
+        ax.set_xlabel(xlabel)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+    axes[0].legend(frameon=False, fontsize=10)
+    out = ROOT / "slides" / "figures" / "queries_ring2d.pdf"
+    fig.savefig(out)
+    print("wrote", out)
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
     parser.add_argument("--reverse", action="store_true", help="only the X | Y figure")
+    parser.add_argument("--queries", action="store_true", help="only the many-queries figure")
     args = parser.parse_args()
+    if args.queries:
+        figure_queries()
+        raise SystemExit
     if args.reverse:
         figure_reverse()
         raise SystemExit

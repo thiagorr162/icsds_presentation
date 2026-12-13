@@ -109,12 +109,11 @@
 
 \begin{frame}{A loss to find the truncation}
   \begin{itemize}
-    \item To find the rank-$d$ truncation, we minimise the squared error over centred $\phi,\psi$
-          (with $\kappa_0=\kappa-1$):
+    \item To find the rank-$d$ truncation, we minimise the squared error over centred $\phi,\psi$:
       \[
-        \min_{\phi,\psi}\ \big\|\kappa_0-\phi^\top\psi\big\|^2_{L^2(P_X\otimes P_Y)}.
+        \min_{\phi,\psi}\ \big\|(\kappa-1)-\phi^\top\psi\big\|^2_{L^2(P_X\otimes P_Y)}.
       \]
-    \item $\kappa_0$ is unknown, but up to a constant this error equals
+    \item $\kappa$ is unknown, but up to a constant this error equals
       \[
         L(\phi,\psi) := \operatorname{tr}(\Sigma_\phi\Sigma_\psi) - 2\,\E_{P_{X,Y}}\!\big[\phi(X)^\top\psi(Y)\big],
       \]
@@ -271,52 +270,38 @@
     \item Sets at level $90\%$, read from $\Fh_x$:
       \begin{itemize}
         \item central interval: $\big[\Fh_x^{-1}(0.05),\,\Fh_x^{-1}(0.95)\big]$;
-        \item HPD set: $\{y:\hat f_x(y)\ge t_x\}$, with $t_x$ the largest level such that the set has
+        \item HPD (highest predictive density) set: $\{y:\hat f_x(y)\ge t_x\}$, with $t_x$ the largest level such that the set has
               mass $\ge 90\%$ under $\Fh_x$; $\hat f_x$ is the density of $\Fh_x$ on a grid of bins.
       \end{itemize}
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Comparing methods: conformalize first}
-  \begin{itemize}
-    \item Each method's sets may cover more or less than $90\%$; to compare fairly, we
-          \alert{conformalize} all of them to $90\%$, then compare \alert{sizes}.
-    \item Split conformal: score held-out pairs $(X_i,Y_i)$, not used for fitting, by how atypical $Y_i$ is:
-      \begin{itemize}
-        \item interval score: $s_i=\big|\Fh_{X_i}(Y_i)-\tfrac12\big|$;
-        \item HPD score: $s_i=$ $\Fh_{X_i}$-mass of the bins at least as dense as the bin of $Y_i$;
-        \item $\hat q=$ the $90\%$ quantile of the $s_i$;
-        \item new set at $x$: every $y$ with score $\le\hat q$.
-      \end{itemize}
-    \item Guarantee: $\Prob\big(Y\in\Ch(X)\big)\ge 90\%$ for any $\Fh$, no matter how good it is.
-  \end{itemize}
-\end{frame}
-
 \begin{frame}{Methods we compare}
   \begin{itemize}
-    \item FSNM against two methods that also estimate the whole conditional law:
-      \begin{itemize}
-        \item quantile regression forests (QRF);
-        \item FlexCode (series expansion in $y$ with tree coefficients).
-      \end{itemize}
-    \item Same training, validation and calibration data for all methods.
-    \item Synthetic problems with known $P(Y\mid X)$, so conditional coverage is computed exactly;
-          5 seeds, $n=5000$ for training.
+    \item \alert{FSNM} (this work): the conditional CDF from the fitted kernel $\kh$.
+    \item \alert{Quantile regression forests (QRF)}: a random forest whose leaves keep all responses;
+          the conditional CDF is a weighted empirical CDF of the training $Y_i$.\\
+          {\small Meinshausen, \emph{JMLR}, 2006.}
+    \item \alert{FlexCode}: expands the conditional density in a basis of $y$,
+          and fits each coefficient by regression (here with boosted trees, XGBoost).\\
+          {\small Izbicki and Lee, \emph{Electronic Journal of Statistics}, 2017.}
   \end{itemize}
 \end{frame}
 
-\begin{frame}{The other direction: $X\mid Y$ from the same fit}
+\begin{frame}{Comparing methods: conformalize first}
   \begin{itemize}
-    \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator:
-          \[ \E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y), \]
-          with no refitting.
-    \item $f=\1[X_j\le t]$: conditional CDF of a covariate given the response, hence intervals and HPD sets.
-    \item Uses:
-      \begin{itemize}
-        \item inverse problems: which $x$ are compatible with an observed $y$?
-        \item simulation-based inference: with $X=\theta\sim$ prior and $Y=$ simulated data,
-              \ $p(\theta\mid y)=\kappa(\theta,y)\,p(\theta)$.
-      \end{itemize}
+    \item Problem: each method's $90\%$ sets cover more or less than $90\%$, so their sizes are not comparable.
+    \item Fix: split conformal, on a calibration sample not used for fitting:
+      \begin{enumerate}
+        \item score each calibration pair by how atypical $Y_i$ is under $\Fh_{X_i}$:
+          \begin{itemize}
+            \item interval: $s_i=\big|\Fh_{X_i}(Y_i)-\tfrac12\big|$ \ (large in the tails);
+            \item HPD: $s_i=$ mass of the bins denser than the bin of $Y_i$ \ (large at low density);
+          \end{itemize}
+        \item $\hat q=$ the $90\%$ quantile of the scores;
+        \item new set at $x$: all $y$ with score $\le\hat q$.
+      \end{enumerate}
+    \item Now every method covers $90\%$: \ $\Prob\big(Y\in\Ch(X)\big)\ge 90\%$, so we compare \alert{sizes}.
   \end{itemize}
 \end{frame}
 
@@ -333,11 +318,12 @@
 \end{frame}
 
 \begin{frame}{Synthetic example: bimodal, true vs estimated}
-  \begin{itemize}
-    \item True vs FSNM density at four points of the $(x_1,x_2)$ plane; bars: $90\%$ HPD sets.
-  \end{itemize}
   \centering
-  \includegraphics[height=0.72\textheight]{figures/density_5d.pdf}
+  \includegraphics[height=0.66\textheight]{figures/density_5d.pdf}
+  \begin{itemize}
+    \item Left: weight of the upper mode over $(x_1,x_2)$; right: true (grey) vs FSNM (blue) density
+          of $Y\mid x$ at the points A--D, with their $90\%$ HPD sets (bars).
+  \end{itemize}
 \end{frame}
 
 \begin{frame}{Synthetic example: bimodal, comparison}
@@ -350,61 +336,89 @@
   \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
 \end{frame}
 
+\begin{frame}{The other direction: $X\mid Y$ from the same fit}
+  \begin{itemize}
+    \item FSNM is not always the smallest, but it has an advantage: QRF and FlexCode only model $Y\mid X$.
+    \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator:
+          \[ \E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y), \]
+          with no refitting.
+    \item $f=\1[X_j\le t]$: conditional CDF of a covariate given the response, hence intervals and HPD sets.
+    \item Uses:
+      \begin{itemize}
+        \item inverse problems: which $x$ are compatible with an observed $y$?
+        \item simulation-based inference: with $X=\theta\sim$ prior and $Y=$ simulated data,
+              \ $p(\theta\mid y)=\kappa(\theta,y)\,p(\theta)$.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
 \begin{frame}{Synthetic example: bimodal, $X\mid Y$}
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/reverse_bimodal5d.pdf}
+  \includegraphics[width=0.96\textwidth]{figures/reverse_bimodal5d.pdf}
   \begin{itemize}
-    \item Same fit, read in the other direction: covariates given the response.
-    \item The means of $x_1,x_2$ given $y$ are recovered, and the noise covariate stays flat.
+    \item $\E[x_j\mid Y=y]$ as a function of $y$, true (black) vs FSNM (blue), for $x_1$, $x_2$ and the noise $x_3$.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: tabular}
+\begin{frame}{One fit, many queries}
   \begin{itemize}
-    \item $20$ continuous $x_j\sim\mathrm{Unif}[-1,1]$ and $20$ binary $b_j$; only $x_1,\dots,x_4$, $b_1,b_2,b_3$ matter:
-          \[
-            m(x)=2\cdot\1[x_1>0]\,b_1+x_2+1.5\cdot\1[x_3>0.5],\qquad s(x)=0.25+0.5\,b_2|x_4|,
-          \]
-    \item Given $X=x$:
-          \[
-            Y\mid X=x\sim
-            \begin{cases}
-              \mathcal N(m,s^2) & \text{if } b_3=0,\\[2pt]
-              \tfrac12\mathcal N(m-1.2,s^2)+\tfrac12\mathcal N(m+1.2,s^2) & \text{if } b_3=1.
-            \end{cases}
-          \]
-    \item Thresholds and interactions in the mean, a scale switched on by $b_2$, and two modes
-          switched on by $b_3$.
-  \end{itemize}
-\end{frame}
-
-\begin{frame}{Synthetic example: tabular, true vs estimated}
-  \begin{itemize}
-    \item True vs FSNM density at four values of $x$ (unlisted coordinates are $0$);
-          bars: $90\%$ HPD sets.
+    \item Same $\kh$, different $g$, no refitting: \
+          $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$.
   \end{itemize}
   \centering
-  \includegraphics[width=\textwidth]{figures/density_tabular.pdf}
-\end{frame}
-
-\begin{frame}{Synthetic example: tabular, comparison}
+  \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
   \begin{itemize}
-    \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
-    \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
-          (exact, the law is known). Bold: best.
-  \end{itemize}
-  \centering
-  \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
-\end{frame}
-
-\begin{frame}{Synthetic example: tabular, $X\mid Y$}
-  \centering
-  \includegraphics[width=\textwidth]{figures/reverse_tabular40d.pdf}
-  \begin{itemize}
-    \item Relevant covariates follow the truth, including the binary $b_1,b_3$
-          (shown: $x_2,b_1,b_3$); the 33 noise ones stay flat.
+    \item Bimodal example with one covariate: true (black) vs FSNM (blue) mean, standard deviation
+          and $\Prob(Y>1\mid x)$, as functions of $x$.
   \end{itemize}
 \end{frame}
+
+% \begin{frame}{Synthetic example: tabular}
+%   \begin{itemize}
+%     \item $20$ continuous $x_j\sim\mathrm{Unif}[-1,1]$ and $20$ binary $b_j$; only $x_1,\dots,x_4$, $b_1,b_2,b_3$ matter:
+%           \[
+%             m(x)=2\cdot\1[x_1>0]\,b_1+x_2+1.5\cdot\1[x_3>0.5],\qquad s(x)=0.25+0.5\,b_2|x_4|,
+%           \]
+%     \item Given $X=x$:
+%           \[
+%             Y\mid X=x\sim
+%             \begin{cases}
+%               \mathcal N(m,s^2) & \text{if } b_3=0,\\[2pt]
+%               \tfrac12\mathcal N(m-1.2,s^2)+\tfrac12\mathcal N(m+1.2,s^2) & \text{if } b_3=1.
+%             \end{cases}
+%           \]
+%     \item Thresholds and interactions in the mean, a scale switched on by $b_2$, and two modes
+%           switched on by $b_3$.
+%   \end{itemize}
+% \end{frame}
+
+% \begin{frame}{Synthetic example: tabular, true vs estimated}
+%   \begin{itemize}
+%     \item True vs FSNM density at four values of $x$ (unlisted coordinates are $0$);
+%           bars: $90\%$ HPD sets.
+%   \end{itemize}
+%   \centering
+%   \includegraphics[width=\textwidth]{figures/density_tabular.pdf}
+% \end{frame}
+
+% \begin{frame}{Synthetic example: tabular, comparison}
+%   \begin{itemize}
+%     \item $90\%$ sets on test data, 5 seeds, all conformalized to $90\%$.
+%     \item Same coverage, so we compare size, and cond.\ err.\ $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$
+%           (exact, the law is known). Bold: best.
+%   \end{itemize}
+%   \centering
+%   \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
+% \end{frame}
+
+% \begin{frame}{Synthetic example: tabular, $X\mid Y$}
+%   \centering
+%   \includegraphics[width=\textwidth]{figures/reverse_tabular40d.pdf}
+%   \begin{itemize}
+%     \item Relevant covariates follow the truth, including the binary $b_1,b_3$
+%           (shown: $x_2,b_1,b_3$); the 33 noise ones stay flat.
+%   \end{itemize}
+% \end{frame}
 
 \begin{frame}{Synthetic example: ring}
   \begin{itemize}
@@ -420,8 +434,9 @@
 
 \begin{frame}{Synthetic example: ring, true vs estimated}
   \centering
-  \includegraphics[width=0.92\textwidth]{figures/ring.pdf}
+  \includegraphics[width=0.83\textwidth]{figures/ring.pdf}
   \begin{itemize}
+    \item Left to right: true $p(y\mid x)$, FSNM $\hat p(y\mid x)$, and FSNM's $90\%$ HPD set (blue) and central interval (orange).
     \item Before calibration: similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
   \end{itemize}
 \end{frame}
@@ -438,10 +453,19 @@
 
 \begin{frame}{Synthetic example: ring, $X\mid Y$}
   \centering
-  \includegraphics[width=0.8\textwidth]{figures/ring_reverse.pdf}
+  \includegraphics[width=0.92\textwidth]{figures/ring_reverse.pdf}
   \begin{itemize}
-    \item $X\mid Y=y$ is bimodal, at $\pm\sqrt{1-(y/1.2)^2}$: recovered from the fit of $Y\mid X$.
-    \item 90\% HPD set of $X\mid y$, conformalized: coverage $0.90$.
+    \item Left to right: true $p(x\mid y)$, FSNM $\hat p(x\mid y)$, and FSNM's $90\%$ HPD set of $X\mid y$
+          (blue; conformalized coverage $0.90$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: ring, many queries}
+  \centering
+  \includegraphics[width=\textwidth]{figures/queries_ring.pdf}
+  \begin{itemize}
+    \item Same fit, true (black) vs FSNM (blue): $\E[Y\mid x]=0$ for every $x$, $\E[|Y|\mid x]$ (the radius)
+          and $\Prob(|Y|<0.3\mid x)$ (the empty middle).
   \end{itemize}
 \end{frame}
 
@@ -463,18 +487,26 @@
 
 \begin{frame}{Synthetic example: $Y\in\R^2$, true vs estimated}
   \centering
-  \includegraphics[height=0.7\textheight]{figures/ring2d.pdf}
+  \includegraphics[height=0.67\textheight]{figures/ring2d.pdf}
   \begin{itemize}
-    \item 5 seeds: coverage $0.90$, area $4.05$ (true HPD region: $2.10$); the hole is left out.
+    \item Top: true $p(y\mid x)$ at three $x$; bottom: FSNM $\hat p(y\mid x)$ and its $90\%$ HPD region (orange).
   \end{itemize}
 \end{frame}
 
 \begin{frame}{Synthetic example: $Y\in\R^2$, $X\mid Y$}
   \centering
-  \includegraphics[height=0.62\textheight]{figures/ring2d_reverse.pdf}
+  \includegraphics[height=0.66\textheight]{figures/ring2d_reverse.pdf}
   \begin{itemize}
-    \item $\E[x_1\mid y]$: large radius $\Leftrightarrow$ $y$ far from the centre; recovered.
-    \item $\E[x_2\mid y]$: centre shift recovered at the sides, not inside the ring.
+    \item $\E[x_j\mid Y=y]$ over the $y$-plane, true (top) vs FSNM (bottom), for $x_1$ (radius), $x_2$ (centre), $x_3$ (noise).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: $Y\in\R^2$, many queries}
+  \centering
+  \includegraphics[width=\textwidth]{figures/queries_ring2d.pdf}
+  \begin{itemize}
+    \item Same fit, true (black) vs FSNM (blue): $\E[Y_1\mid x]$ along $x_2$ (the centre), and $\E[\|Y\|\mid x]$,
+          $\Prob(\|Y\|>1.2\mid x)$ along $x_1$ (the radius); other covariates at $0$.
   \end{itemize}
 \end{frame}
 
@@ -509,9 +541,9 @@
 
 \begin{frame}{Real data: (casual, registered), $Y\in\R^2$}
   \centering
-  \includegraphics[width=0.94\textwidth]{figures/bike2d.pdf}
+  \includegraphics[width=0.92\textwidth]{figures/bike2d.pdf}
   \begin{itemize}
-    \item 5 seeds: coverage $0.91$, area $4.4$ (marginal region, the same for every $x$: $13.8$).
+    \item FSNM density of (casual, registered) rentals (blue) and its $90\%$ HPD region (orange), at three times of a summer day.
   \end{itemize}
 \end{frame}
 
@@ -574,7 +606,7 @@
           \[ \hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i), \quad\text{for any } g. \]
     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
           hence intervals and HPD sets.
-    \item Conformalized to $90\%$, FSNM's HPD sets were the smallest in the three synthetic comparisons
+    \item Conformalized to $90\%$, FSNM's HPD sets were the smallest in the synthetic comparisons
           (on bike data, QRF was smaller); the same fit gives regions when $Y\in\R^2$.
     \item The same fit answers more queries with no refitting, e.g.\ moments and $X\mid Y$.
   \end{itemize}
