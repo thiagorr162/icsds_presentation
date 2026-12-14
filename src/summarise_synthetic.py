@@ -205,6 +205,20 @@ def plot_curves(alpha=0.1):
     fig.savefig(RESULTS / "synthetic_conditional_coverage.png", dpi=150)
 
 
+def latex_fsnm_table(df, scenario, kinds=("raw", "raw HPD")):
+    """FSNM only, 90% sets read from the estimated CDF (uncalibrated by default; pass
+    ("conformal", "conformal HPD") for the conformalized ones): central interval vs HPD set
+    (coverage, size, exact cond. err.)."""
+    conf = df[(df.scenario == scenario) & (df.method == "FSNM") & df.calibration.isin(list(kinds))]
+    stats = conf.groupby("calibration")[["coverage", "width", "cond_cov_error"]].mean()
+    lines = [r"\begin{tabular}{lccc}", r"\toprule", r"FSNM, $90\%$ set & coverage & size & cond.\ err. \\", r"\midrule"]
+    for cal, label in zip(kinds, ["central interval", "HPD set"]):
+        r = stats.loc[cal]
+        lines.append(f"{label} & {r.coverage:.2f} & {r.width:.2f} & {r.cond_cov_error:.3f} \\\\")
+    lines += [r"\bottomrule", r"\end{tabular}"]
+    (ROOT / "slides" / "tables" / f"fsnm_{scenario}.tex").write_text("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     df = load()
     summary = table(df)
@@ -216,5 +230,6 @@ if __name__ == "__main__":
     for scenario in ["bimodal5d", "tabular40d", "ring"]:
         latex_scenario_table(df, scenario)
         latex_conformal_table(df, scenario)
+        latex_fsnm_table(df, scenario)
     latex_condcov_backup(df, ["bimodal5d", "tabular40d", "ring"])
     # fsnm_5d.tex (raw vs smoothed) is written by src/run_smoothed.py

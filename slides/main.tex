@@ -276,40 +276,40 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Methods we compare}
-  \begin{itemize}
-    \item \alert{FSNM} (this work): the conditional CDF from the fitted kernel $\kh$.
-    \item \alert{Quantile regression forests (QRF)}: a random forest whose leaves keep all responses;
-          the conditional CDF is a weighted empirical CDF of the training $Y_i$.\\
-          {\small Meinshausen, \emph{JMLR}, 2006.}
-    \item \alert{FlexCode}: expands the conditional density in a basis of $y$,
-          and fits each coefficient by regression (here with boosted trees, XGBoost).\\
-          {\small Izbicki and Lee, \emph{Electronic Journal of Statistics}, 2017.}
-    \item Metrics of the $90\%$ sets, on test data:
-      \begin{itemize}
-        \item coverage, and size;
-        \item conditional coverage error, exact when the law is known:
-              $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$.
-      \end{itemize}
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Methods we compare}
+%   \begin{itemize}
+%     \item \alert{FSNM} (this work): the conditional CDF from the fitted kernel $\kh$.
+%     \item \alert{Quantile regression forests (QRF)}: a random forest whose leaves keep all responses;
+%           the conditional CDF is a weighted empirical CDF of the training $Y_i$.\\
+%           {\small Meinshausen, \emph{JMLR}, 2006.}
+%     \item \alert{FlexCode}: expands the conditional density in a basis of $y$,
+%           and fits each coefficient by regression (here with boosted trees, XGBoost).\\
+%           {\small Izbicki and Lee, \emph{Electronic Journal of Statistics}, 2017.}
+%     \item Metrics of the $90\%$ sets, on test data:
+%       \begin{itemize}
+%         \item coverage, and size;
+%         \item conditional coverage error, exact when the law is known:
+%               $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$.
+%       \end{itemize}
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Comparing methods: conformalize first}
-  \begin{itemize}
-    \item Problem: each method's $90\%$ sets cover more or less than $90\%$, so their sizes are not comparable.
-    \item Fix: split conformal, on a calibration sample not used for fitting:
-      \begin{enumerate}
-        \item score each calibration pair by how atypical $Y_i$ is under $\Fh_{X_i}$:
-          \begin{itemize}
-            \item interval: $s_i=\big|\Fh_{X_i}(Y_i)-\tfrac12\big|$ \ (large in the tails);
-            \item HPD: $s_i=$ mass of the bins denser than the bin of $Y_i$ \ (large at low density);
-          \end{itemize}
-        \item $\hat q=$ the $90\%$ quantile of the scores;
-        \item new set at $x$: all $y$ with score $\le\hat q$.
-      \end{enumerate}
-    \item Now every method covers $90\%$: \ $\Prob\big(Y\in\Ch(X)\big)\ge 90\%$, so we compare \alert{sizes}.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Calibrating the sets: split conformal}
+%   \begin{itemize}
+%     \item The estimated $90\%$ sets may cover more or less than $90\%$; we calibrate them on a sample not used for fitting:
+%       \begin{enumerate}
+%         \item score each calibration pair by how atypical $Y_i$ is under $\Fh_{X_i}$:
+%           \begin{itemize}
+%             \item interval: $s_i=\big|\Fh_{X_i}(Y_i)-\tfrac12\big|$ \ (large in the tails);
+%             \item HPD: $s_i=$ mass of the bins denser than the bin of $Y_i$ \ (large at low density);
+%           \end{itemize}
+%         \item $\hat q=$ the $90\%$ quantile of the scores;
+%         \item new set at $x$: all $y$ with score $\le\hat q$.
+%       \end{enumerate}
+%     \item Then $\Prob\big(Y\in\Ch(X)\big)\ge 90\%$. We report coverage, size, and the conditional coverage
+%           error $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$ (exact, the law is known).
+%   \end{itemize}
+% \end{frame}
 
 \begin{frame}{Synthetic example: bimodal}
   \begin{itemize}
@@ -332,20 +332,34 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: bimodal, comparison}
+\begin{frame}{Synthetic example: bimodal, results}
   \centering
-  \resizebox{\textwidth}{!}{\input{tables/compare_bimodal5d.tex}}
+  \input{tables/fsnm_bimodal5d.tex}
   \begin{itemize}
-    \item All cover $90\%$; FSNM has the smallest HPD sets, QRF the smallest intervals and the lowest cond.\ err.
+    \item $90\%$ sets read directly from $\Fh_x$, on test data (5 seeds); cond.\ err.\ $=\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$,
+          exact since the law is known.
+    \item Both cover at least $90\%$; the HPD set is half the size of the central interval, with lower cond.\ err.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{One fit, many queries}
+  \begin{itemize}
+    \item Same $\kh$, different $g$, no refitting: \
+          $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$.
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
+  \begin{itemize}
+    \item Bimodal example with one covariate: true (black) vs FSNM (blue) mean, standard deviation
+          and $\Prob(Y>1\mid x)$, as functions of $x$.
   \end{itemize}
 \end{frame}
 
 \begin{frame}{The other direction: $X\mid Y$ from the same fit}
   \begin{itemize}
-    \item FSNM is not always the smallest, but it has an advantage: QRF and FlexCode only model $Y\mid X$.
-    \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator:
-          \[ \E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y), \]
-          with no refitting.
+    \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator, with no refitting:
+          \[ \E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y). \]
+    \item Note that $X\in\R^p$ is multidimensional: $f$ can be any function of all the covariates.
     \item $f=\1[X_j\le t]$: conditional CDF of a covariate given the response, hence intervals and HPD sets.
     \item Uses:
       \begin{itemize}
@@ -364,32 +378,18 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{One fit, many queries}
-  \begin{itemize}
-    \item Same $\kh$, different $g$, no refitting: \
-          $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$.
-  \end{itemize}
-  \centering
-  \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
-  \begin{itemize}
-    \item Bimodal example with one covariate: true (black) vs FSNM (blue) mean, standard deviation
-          and $\Prob(Y>1\mid x)$, as functions of $x$.
-  \end{itemize}
-\end{frame}
-
 \begin{frame}{Independence: $\kappa\approx1$}
   \begin{itemize}
-    \item Since $\kappa(x,y)=p(y\mid x)/p(y)$, averaging $\kappa$ over the other covariates gives
+    \item $X\perp Y$ \ $\iff$ \ $p(x,y)=p(x)\,p(y)$ \ $\iff$ \ $\kappa\equiv1$.
+    \item For one covariate $X_j$, average $\kappa=p(y\mid x)/p(y)$ over the others, $x_{-j}$:
           \[
             \begin{aligned}
               \E\big[\kappa(X,y)\mid X_j=t\big]
-              &=\frac{1}{p(y)}\int p(y\mid t,x_{-j})\,p(x_{-j}\mid t)\,dx_{-j}\\
-              &=\frac{1}{p(y)}\int p(y,x_{-j}\mid t)\,dx_{-j}
-              =\frac{p(y\mid X_j=t)}{p(y)},
+              &=\frac{1}{p(y)}\int p(y\mid t,x_{-j})\,p(x_{-j}\mid t)\,dx_{-j}
+              =\frac{p(y\mid X_j=t)}{p(y)}.
             \end{aligned}
           \]
-          with $x_{-j}$ the other covariates. So $Y\perp X_j$ \ $\iff$ \ $\E\big[\kappa(X,y)\mid X_j=t\big]=1$ for all $t,y$.
-    \item We can use this to test independence of $Y$ and each covariate, with the same fit $\kh$.
+    \item So $Y\perp X_j$ \ $\iff$ \ $\E\big[\kappa(X,y)\mid X_j=t\big]=1$: testable with the same fit $\kh$.
   \end{itemize}
 \end{frame}
 
@@ -466,15 +466,15 @@
   \includegraphics[width=0.83\textwidth]{figures/ring.pdf}
   \begin{itemize}
     \item Left to right: true $p(y\mid x)$, FSNM $\hat p(y\mid x)$, and FSNM's $90\%$ HPD set (blue) and central interval (orange).
-    \item Before calibration: similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
+    \item Similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: ring, comparison}
+\begin{frame}{Synthetic example: ring, results}
   \centering
-  \resizebox{\textwidth}{!}{\input{tables/compare_ring.tex}}
+  \input{tables/fsnm_ring.tex}
   \begin{itemize}
-    \item HPD sets are less than half the size of intervals; FSNM's are the smallest, QRF's very close.
+    \item Both cover over $90\%$; the HPD set leaves out the empty middle: less than half the size, with lower cond.\ err.
   \end{itemize}
 \end{frame}
 
@@ -483,7 +483,7 @@
   \includegraphics[width=0.92\textwidth]{figures/ring_reverse.pdf}
   \begin{itemize}
     \item Left to right: true $p(x\mid y)$, FSNM $\hat p(x\mid y)$, and FSNM's $90\%$ HPD set of $X\mid y$
-          (blue; conformalized coverage $0.90$).
+          (blue).
   \end{itemize}
 \end{frame}
 
@@ -496,78 +496,78 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: $Y\in\R^2$}
-  \begin{itemize}
-    \item $X\sim\mathrm{Unif}[-1,1]^5$; \ $Y$ on a noisy circle whose radius and centre depend on $x$:
-          \[
-            Y=c(x)+r(x)\,(\cos T,\sin T)+0.1\,\varepsilon,\qquad
-            r(x)=1+0.5x_1,\quad c(x)=(0.5x_2,\,0),
-          \]
-          with $T\sim\mathrm{Unif}[0,2\pi)$, $\varepsilon\sim\mathcal N(0,I_2)$.
-    \item No interval in $\R^2$: a prediction set is a \alert{region}, and its size is its \alert{area}.
-    \item Same fit, $g=$ indicator of a grid cell $A$:
-          \ $\hat\Prob(Y\in A\mid x)=\frac1n\sum_{i=1}^n\1[Y_i\in A]\,\kh(x,Y_i)$;
-          the HPD region is the heaviest cells, conformalized to $90\%$.
-    \item QRF and FlexCode work with a scalar $Y$: none gives a region in $\R^2$ directly.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Synthetic example: $Y\in\R^2$}
+%   \begin{itemize}
+%     \item $X\sim\mathrm{Unif}[-1,1]^5$; \ $Y$ on a noisy circle whose radius and centre depend on $x$:
+%           \[
+%             Y=c(x)+r(x)\,(\cos T,\sin T)+0.1\,\varepsilon,\qquad
+%             r(x)=1+0.5x_1,\quad c(x)=(0.5x_2,\,0),
+%           \]
+%           with $T\sim\mathrm{Unif}[0,2\pi)$, $\varepsilon\sim\mathcal N(0,I_2)$.
+%     \item No interval in $\R^2$: a prediction set is a \alert{region}, and its size is its \alert{area}.
+%     \item Same fit, $g=$ indicator of a grid cell $A$:
+%           \ $\hat\Prob(Y\in A\mid x)=\frac1n\sum_{i=1}^n\1[Y_i\in A]\,\kh(x,Y_i)$;
+%           the HPD region is the heaviest cells, conformalized to $90\%$.
+%     \item QRF and FlexCode work with a scalar $Y$: none gives a region in $\R^2$ directly.
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Synthetic example: $Y\in\R^2$, true vs estimated}
-  \centering
-  \includegraphics[height=0.67\textheight]{figures/ring2d.pdf}
-  \begin{itemize}
-    \item Top: true $p(y\mid x)$ at three $x$; bottom: FSNM $\hat p(y\mid x)$ and its $90\%$ HPD region (orange).
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Synthetic example: $Y\in\R^2$, true vs estimated}
+%   \centering
+%   \includegraphics[height=0.67\textheight]{figures/ring2d.pdf}
+%   \begin{itemize}
+%     \item Top: true $p(y\mid x)$ at three $x$; bottom: FSNM $\hat p(y\mid x)$ and its $90\%$ HPD region (orange).
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Synthetic example: $Y\in\R^2$, $X\mid Y$}
-  \centering
-  \includegraphics[height=0.66\textheight]{figures/ring2d_reverse.pdf}
-  \begin{itemize}
-    \item $\E[x_j\mid Y=y]$ over the $y$-plane, true (top) vs FSNM (bottom), for $x_1$ (radius), $x_2$ (centre), $x_3$ (noise).
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Synthetic example: $Y\in\R^2$, $X\mid Y$}
+%   \centering
+%   \includegraphics[height=0.66\textheight]{figures/ring2d_reverse.pdf}
+%   \begin{itemize}
+%     \item $\E[x_j\mid Y=y]$ over the $y$-plane, true (top) vs FSNM (bottom), for $x_1$ (radius), $x_2$ (centre), $x_3$ (noise).
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Synthetic example: $Y\in\R^2$, many queries}
-  \centering
-  \includegraphics[width=\textwidth]{figures/queries_ring2d.pdf}
-  \begin{itemize}
-    \item Same fit, true (black) vs FSNM (blue): $\E[Y_1\mid x]$ along $x_2$ (the centre), and $\E[\|Y\|\mid x]$,
-          $\Prob(\|Y\|>1.2\mid x)$ along $x_1$ (the radius); other covariates at $0$.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Synthetic example: $Y\in\R^2$, many queries}
+%   \centering
+%   \includegraphics[width=\textwidth]{figures/queries_ring2d.pdf}
+%   \begin{itemize}
+%     \item Same fit, true (black) vs FSNM (blue): $\E[Y_1\mid x]$ along $x_2$ (the centre), and $\E[\|Y\|\mid x]$,
+%           $\Prob(\|Y\|>1.2\mid x)$ along $x_1$ (the radius); other covariates at $0$.
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Real data: bike sharing}
-  \begin{itemize}
-    \item Hourly rentals in Washington, D.C. ($n=10886$), a standard benchmark in conformal prediction.
-    \item $X$: hour, weekday, working day, season, weather, temperature, humidity, wind.
-    \item Rentals come in two kinds: \alert{registered} users (mostly commuting) and
-          \alert{casual} users (mostly leisure).
-    \item Two responses:
-      \begin{itemize}
-        \item $Y=$ total rentals, $Y\in\R$: compare with QRF and FlexCode;
-        \item $Y=$ (casual, registered) rentals, $Y\in\R^2$, on a log scale: a joint region.
-      \end{itemize}
-    \item Splits $60/20/10/10$ (train / validation / calibration / test), 5 seeds,
-          all sets conformalized to $90\%$.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Real data: bike sharing}
+%   \begin{itemize}
+%     \item Hourly rentals in Washington, D.C. ($n=10886$), a standard benchmark in conformal prediction.
+%     \item $X$: hour, weekday, working day, season, weather, temperature, humidity, wind.
+%     \item Rentals come in two kinds: \alert{registered} users (mostly commuting) and
+%           \alert{casual} users (mostly leisure).
+%     \item Two responses:
+%       \begin{itemize}
+%         \item $Y=$ total rentals, $Y\in\R$: compare with QRF and FlexCode;
+%         \item $Y=$ (casual, registered) rentals, $Y\in\R^2$, on a log scale: a joint region.
+%       \end{itemize}
+%     \item Splits $60/20/10/10$ (train / validation / calibration / test), 5 seeds,
+%           all sets conformalized to $90\%$.
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Real data: total rentals, $Y\in\R$}
-  \centering
-  \input{tables/real_bike.tex}
-  \begin{itemize}
-    \item All cover $90\%$; \alert{QRF gives the smallest sets} ($y$ standardized), FSNM is second, FlexCode last.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Real data: total rentals, $Y\in\R$}
+%   \centering
+%   \input{tables/real_bike.tex}
+%   \begin{itemize}
+%     \item All cover $90\%$; \alert{QRF gives the smallest sets} ($y$ standardized), FSNM is second, FlexCode last.
+%   \end{itemize}
+% \end{frame}
 
-\begin{frame}{Real data: (casual, registered), $Y\in\R^2$}
-  \centering
-  \includegraphics[width=0.92\textwidth]{figures/bike2d.pdf}
-  \begin{itemize}
-    \item FSNM density of (casual, registered) rentals (blue) and its $90\%$ HPD region (orange), at three times of a summer day.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Real data: (casual, registered), $Y\in\R^2$}
+%   \centering
+%   \includegraphics[width=0.92\textwidth]{figures/bike2d.pdf}
+%   \begin{itemize}
+%     \item FSNM density of (casual, registered) rentals (blue) and its $90\%$ HPD region (orange), at three times of a summer day.
+%   \end{itemize}
+% \end{frame}
 
 % \begin{frame}{Real data}
 %   \begin{itemize}
@@ -628,9 +628,9 @@
           \[ \hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i), \quad\text{for any } g. \]
     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
           hence intervals and HPD sets.
-    \item Conformalized to $90\%$, FSNM's HPD sets were the smallest in the synthetic comparisons
-          (on bike data, QRF was smaller); the same fit gives regions when $Y\in\R^2$.
-    \item The same fit answers more queries with no refitting, e.g.\ moments and $X\mid Y$.
+    \item At $90\%$, HPD sets from the fitted kernel were much smaller than central intervals.
+    \item The same fit answers more queries with no refitting, e.g.\ moments, $X\mid Y$ and independence.
+    \item The final paper has many more examples and applications.
   \end{itemize}
 \end{frame}
 
