@@ -628,7 +628,8 @@
           \[ \hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i), \quad\text{for any } g. \]
     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
           hence intervals and HPD sets.
-    \item The same fit answers more queries with no refitting, e.g.\ moments and $X\mid Y$.
+    \item The same fit answers other queries with no refitting, e.g.\ moments and tail probabilities.
+    \item All of this also holds for $X\mid Y$: \ $\E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y)$.
     \item Independence: $Y\perp X_j$ $\iff$ $\E[\kappa(X,y)\mid X_j=t]=1$, checked with the same $\kh$.
     \item The paper has more experiments and comparisons with other methods.
   \end{itemize}
