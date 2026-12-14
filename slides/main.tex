@@ -380,7 +380,7 @@
 
 \begin{frame}{Independence: $\kappa\approx1$}
   \begin{itemize}
-    \item $X\perp Y$ \ $\iff$ \ $p(x,y)=p(x)\,p(y)$ \ $\iff$ \ $\kappa\equiv1$.
+    \item Note that $X\perp Y$ \ $\iff$ \ $p(x,y)=p(x)\,p(y)$ \ $\iff$ \ $\kappa\equiv1$.
     \item For one covariate $X_j$, average $\kappa=p(y\mid x)/p(y)$ over the others, $x_{-j}$:
           \[
             \begin{aligned}
@@ -628,9 +628,9 @@
           \[ \hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i), \quad\text{for any } g. \]
     \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
           hence intervals and HPD sets.
-    \item At $90\%$, HPD sets from the fitted kernel were much smaller than central intervals.
-    \item The same fit answers more queries with no refitting, e.g.\ moments, $X\mid Y$ and independence.
-    \item The final paper has many more examples and applications.
+    \item The same fit answers more queries with no refitting, e.g.\ moments and $X\mid Y$.
+    \item Independence: $Y\perp X_j$ $\iff$ $\E[\kappa(X,y)\mid X_j=t]=1$, checked with the same $\kh$.
+    \item The paper has more experiments and comparisons with other methods.
   \end{itemize}
 \end{frame}
 
