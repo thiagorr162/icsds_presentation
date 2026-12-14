@@ -470,13 +470,13 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: ring, results}
-  \centering
-  \input{tables/fsnm_ring.tex}
-  \begin{itemize}
-    \item Both cover over $90\%$; the HPD set leaves out the empty middle: less than half the size, with lower cond.\ err.
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Synthetic example: ring, results}
+%   \centering
+%   \input{tables/fsnm_ring.tex}
+%   \begin{itemize}
+%     \item Both cover over $90\%$; the HPD set leaves out the empty middle: less than half the size, with lower cond.\ err.
+%   \end{itemize}
+% \end{frame}
 
 \begin{frame}{Synthetic example: ring, $X\mid Y$}
   \centering
@@ -624,12 +624,16 @@
 \begin{frame}{Takeaways}
   \begin{itemize}
     \item One fit of $\kh=1+\hat\phi^\top\hat\psi$ (functional Newton steps, each one a tree regression)
-          gives the whole operator:
-          \[ \hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i), \quad\text{for any } g. \]
-    \item Uncertainty quantification is one query: $g=\1[\,\cdot\le t]$ gives the conditional CDF,
-          hence intervals and HPD sets.
-    \item The same fit answers other queries with no refitting, e.g.\ moments and tail probabilities.
-    \item All of this also holds for $X\mid Y$: \ $\E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y)$.
+          gives the whole operator.
+    \item It makes no difference whether we want $Y\mid X$ or $X\mid Y$: the same $\kh$ gives both,
+          \[
+            \begin{aligned}
+              \E[g(Y)\mid X=x]&\approx\tfrac1n\textstyle\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i),\\
+              \E[f(X)\mid Y=y]&\approx\tfrac1n\textstyle\sum_{i=1}^n f(X_i)\,\kh(X_i,y).
+            \end{aligned}
+          \]
+    \item Uncertainty quantification is one query: indicators give the conditional CDF,
+          hence intervals and HPD sets; other choices give moments and tail probabilities.
     \item Independence: $Y\perp X_j$ $\iff$ $\E[\kappa(X,y)\mid X_j=t]=1$, checked with the same $\kh$.
     \item The paper has more experiments and comparisons with other methods.
   \end{itemize}

@@ -40,14 +40,12 @@
 
 20. Our second example is a ring. X and Y are one-dimensional, and the pair (X, Y) lies on a noisy circle, so given x, Y has two modes, at plus and minus r(x). The middle of the ring is empty.
 
-21. Here is the true distribution, our estimate, and on the right the two 90% sets from the same fit: the HPD set in blue and the central interval in orange. The central interval has to cover the empty middle; the HPD set does not. Our model recovers the ring shape.
+21. Here is the true distribution, our estimate, and on the right the two 90% sets from the same fit: the HPD set in blue and the central interval in orange. The central interval has to cover the empty middle; the HPD set does not, so with similar coverage it is less than half the size. Our model recovers the ring shape.
 
-22. Here are the results for the ring. Both sets cover over 90%, and the HPD set, which leaves out the empty middle, is less than half the size of the central interval, with a lower conditional coverage error.
+22. We can also read the ring in the other direction: X given Y is the same ring, cut horizontally, so it is also bimodal. With a single fit, we do uncertainty quantification both for Y given X and for X given Y.
 
-23. We can also read the ring in the other direction: X given Y is the same ring, cut horizontally, so it is also bimodal. With a single fit, we do uncertainty quantification both for Y given X and for X given Y.
+23. And some conditional statistics. The mean of Y given x is zero for every x, because the two arcs cancel, so a regression sees nothing. But with the same fit, the mean of |Y| recovers the radius, and the probability that |Y| < 0.3 shows the empty middle of the ring.
 
-24. And some conditional statistics. The mean of Y given x is zero for every x, because the two arcs cancel, so a regression sees nothing. But with the same fit, the mean of |Y| recovers the radius, and the probability that |Y| < 0.3 shows the empty middle of the ring.
+24. To summarise: one fit of kappa, by functional Newton steps where each step is a tree regression, gives the whole conditional expectation operator. And it makes no difference whether we want Y given X or X given Y: the same kappa gives both. Uncertainty quantification is one query: indicators give the conditional CDF, hence intervals and HPD sets, and other choices of g give moments and tail probabilities. With the same fit we can also check independence: Y is independent of X_j exactly when the average of kappa over the other covariates is one. And in the paper we have more experiments and comparisons with other methods.
 
-25. To summarise: one fit of kappa, by functional Newton steps where each step is a tree regression, gives the whole conditional expectation operator. Uncertainty quantification is one query of this operator: the conditional CDF, hence intervals and HPD sets. The same fit answers other questions with no refitting, like moments and tail probabilities. All of this also holds in the other direction, for X given Y. And it lets us check independence: Y is independent of X_j exactly when the average of kappa over the other covariates is one. And in the paper we have more experiments and comparisons with other methods.
-
-26. Thank you very much! The QR code on the left is the arXiv version of this work, and the one on the right is our graduate programme in Brazil, in case someone wants to work with us in São Carlos.
+25. Thank you very much! The QR code on the left is the arXiv version of this work, and the one on the right is our graduate programme in Brazil, in case someone wants to work with us in São Carlos.
