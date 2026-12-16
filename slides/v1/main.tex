@@ -29,6 +29,7 @@
 \institute{Federal University of São Carlos \quad|\quad CSML, Istituto Italiano di Tecnologia}
 \date{ICSDS 2026 --- Reliable Statistical Learning: Calibration, Coverage, and Uncertainty}
 
+\graphicspath{{../}}
 \begin{document}
 
 \maketitle
@@ -334,7 +335,7 @@
 
 \begin{frame}{Synthetic example: bimodal, results}
   \centering
-  \input{tables/fsnm_bimodal5d.tex}
+  \input{../tables/fsnm_bimodal5d.tex}
   \begin{itemize}
     \item $90\%$ sets read directly from $\Fh_x$, on test data (5 seeds); cond.\ err.\ $=\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$,
           exact since the law is known.
@@ -437,7 +438,7 @@
 %           (exact, the law is known). Bold: best.
 %   \end{itemize}
 %   \centering
-%   \resizebox{\textwidth}{!}{\input{tables/compare_tabular40d.tex}}
+%   \resizebox{\textwidth}{!}{\input{../tables/compare_tabular40d.tex}}
 % \end{frame}
 
 % \begin{frame}{Synthetic example: tabular, $X\mid Y$}
@@ -472,7 +473,7 @@
 
 % \begin{frame}{Synthetic example: ring, results}
 %   \centering
-%   \input{tables/fsnm_ring.tex}
+%   \input{../tables/fsnm_ring.tex}
 %   \begin{itemize}
 %     \item Both cover over $90\%$; the HPD set leaves out the empty middle: less than half the size, with lower cond.\ err.
 %   \end{itemize}
@@ -555,7 +556,7 @@
 
 % \begin{frame}{Real data: total rentals, $Y\in\R$}
 %   \centering
-%   \input{tables/real_bike.tex}
+%   \input{../tables/real_bike.tex}
 %   \begin{itemize}
 %     \item All cover $90\%$; \alert{QRF gives the smallest sets} ($y$ standardized), FSNM is second, FlexCode last.
 %   \end{itemize}
@@ -577,7 +578,7 @@
 %     \item Each cell: coverage / size ($y$ standardised); bold: smallest set with coverage $\ge 0.88$.
 %   \end{itemize}
 %   \centering
-%   \resizebox{\textwidth}{!}{\input{tables/real.tex}}
+%   \resizebox{\textwidth}{!}{\input{../tables/real.tex}}
 % \end{frame}
 
 % =====================================================================
@@ -668,7 +669,7 @@
 %     \item Cond.\ err.: $\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$, exact since the law is known; lower is better.
 %   \end{itemize}
 %   \centering
-%   \resizebox{\textwidth}{!}{\input{tables/condcov_conformal.tex}}
+%   \resizebox{\textwidth}{!}{\input{../tables/condcov_conformal.tex}}
 % \end{frame}
 
 \end{document}

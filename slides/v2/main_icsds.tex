@@ -135,6 +135,7 @@
 \date{ICSDS 2026, Reliable Statistical Learning: Calibration, Coverage, and Uncertainty}
 \titlegraphic{\includegraphics[height=0.17\textheight]{figures/ufscar-logo.png}}
 
+\graphicspath{{../}}
 \begin{document}
 
 \begin{frame}
@@ -711,7 +712,7 @@
         \centering
         With $\psi$ fixed, step in the function $\phi$:
         \[
-          \phi_{t+1}=\phi_t-\eta\nabla_\phi L(\phi_t,\psi)
+          \phi^{(t+1)}=\phi^{(t)}-\eta_\phi\nabla_\phi L(\phi^{(t)},\psi)
         \]
         \small and the same for $\psi$ with $\phi$ fixed.}
     \end{column}
@@ -777,16 +778,42 @@
 %   \sayline{It is the usual derivative idea, but the variable is a function.}
 % \end{frame}
 
-\begin{frame}{Now We Minimize the Loss with Functional Gradient Descent}
-  \begin{center}
-    We apply \alert{gradient descent} in function space to the loss $L(\phi,\psi)$.
-  \end{center}
+% \begin{frame}{Now We Minimize the Loss with Functional Gradient Descent}
+%   \begin{center}
+%     We apply \alert{gradient descent} in function space to the loss $L(\phi,\psi)$.
+%   \end{center}
+%
+%   \goldcard{THE SAME UPDATE, FOR $\phi$ WITH $\psi$ FIXED}{
+%     \centering\large
+%     $\displaystyle
+%       \phi^{(t+1)}=\phi^{(t)}-\eta_\phi\nabla_\phi L(\phi^{(t)},\psi)$}
+%
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.47\textwidth}
+%       \bluecard{FUNCTIONAL GRADIENT}{
+%         \centering
+%         \[
+%           \nabla_\phi L(x)
+%           =2\Sigma_\psi\phi(x)-2m_\psi(x)
+%         \]
+%         \small a function of $x$}
+%     \end{column}
+%     \begin{column}{0.49\textwidth}
+%       \greencard{TERMS IN THE GRADIENT}{
+%         \small
+%         \[
+%           \Sigma_\psi=\mathbb E[\psi(Y)\psi(Y)^\top]
+%         \]
+%         \[
+%           m_\psi(x)=\mathbb E[\psi(Y)-\mathbb E\psi(Y)\mid X=x]
+%         \]}
+%     \end{column}
+%   \end{columns}
+%
+%   \sayline{The update for $\psi$ is identical after exchanging $X$ and $Y$.}
+% \end{frame}
 
-  \goldcard{THE SAME UPDATE, FOR $\phi$ WITH $\psi$ FIXED}{
-    \centering\large
-    $\displaystyle
-      \phi^{(t+1)}=\phi^{(t)}-\eta_\phi\nabla_\phi L(\phi^{(t)},\psi)$}
-
+\begin{frame}{The Functional Gradient of the Loss}
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.47\textwidth}
       \bluecard{FUNCTIONAL GRADIENT}{
@@ -809,7 +836,8 @@
     \end{column}
   \end{columns}
 
-  \sayline{The update for $\psi$ is identical after exchanging $X$ and $Y$.}
+
+  \sayline{The gradient for $\psi$ is identical after exchanging $X$ and $Y$.}
 \end{frame}
 
 \begin{frame}{Population Quantities Become Familiar Data Operations}
@@ -909,7 +937,7 @@
 
 
 
-\begin{frame}{Quick example: a known rank-3 kernel}
+\begin{frame}{Quick Example: A Known Rank-3 Kernel}
   \begin{itemize}
     \item $X,Y\sim\mathrm{Unif}[-1,1]$, \
           $\kappa(x,y) = 1+\sum_{j=1}^3\sigma_j\,e_j(x)\,e_j(y)$, \
@@ -944,40 +972,92 @@
 %   \vfill
 % \end{frame}
 % 
-\begin{frame}{From the fitted kernel to prediction sets}
-  \begin{itemize}
-    \item Run FSNM on a training sample $(X_i,Y_i)_{i=1}^n$ to get $\kh = 1+\hat\phi^\top\hat\psi$.
-    \item Conditional CDF: apply $\hat{\E}$ to the indicators $g=\1[\,\cdot\le t]$:
-          \[
-            \begin{aligned}
-              F_x(t)=\E\big[\1[Y\le t]\mid X=x\big]
-              &=\E_{Y\sim P_Y}\big[\1[Y\le t]\,\kappa(x,Y)\big]\\
-              &\approx\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i)=:\Fh_x(t).
-            \end{aligned}
-          \]
-    \item Sets at level $90\%$, read from $\Fh_x$:
-      \begin{itemize}
-        \item central interval: $\big[\Fh_x^{-1}(0.05),\,\Fh_x^{-1}(0.95)\big]$;
-        \item HPD (highest predictive density) set: $\{y:\hat f_x(y)\ge t_x\}$, with $t_x$ the largest level such that the set has
-              mass $\ge 90\%$ under $\Fh_x$; $\hat f_x$ is the density of $\Fh_x$ on a grid of bins.
-      \end{itemize}
-  \end{itemize}
+% \begin{frame}{From the fitted kernel to prediction sets}
+%   \begin{itemize}
+%     \item Run FSNM on a training sample $(X_i,Y_i)_{i=1}^n$ to get $\kh = 1+\hat\phi^\top\hat\psi$.
+%     \item Conditional CDF: apply $\hat{\E}$ to the indicators $f=\1[\,\cdot\le t]$:
+%           \[
+%             \begin{aligned}
+%               F_x(t)=\E\big[\1[Y\le t]\mid X=x\big]
+%               &=\E_{Y\sim P_Y}\big[\1[Y\le t]\,\kappa(x,Y)\big]\\
+%               &\approx\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i)=:\Fh_x(t).
+%             \end{aligned}
+%           \]
+%     \item Sets at level $90\%$, read from $\Fh_x$:
+%       \begin{itemize}
+%         \item central interval: $\big[\Fh_x^{-1}(0.05),\,\Fh_x^{-1}(0.95)\big]$;
+%         \item HPD (highest predictive density) set: $\{y:\hat f_x(y)\ge t_x\}$, with $t_x$ the largest level such that the set has
+%               mass $\ge 90\%$ under $\Fh_x$; $\hat f_x$ is the density of $\Fh_x$ on a grid of bins.
+%       \end{itemize}
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{From the Fitted Kernel to Prediction Sets}
+  \vspace{-0.4em}
+  \bluecard{THE CONDITIONAL CDF FROM $\kh=1+\hat\phi^\top\hat\psi$}{
+    \centering
+    Take $f=\1[\,\cdot\le t]$ in the fitted operator:
+    \[
+      F_x(t)=\E\big[\1[Y\le t]\mid X=x\big]
+      =\E_{Y\sim P_Y}\big[\1[Y\le t]\,\kappa(x,Y)\big]
+      \approx\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i)=:\Fh_x(t).
+    \]}
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \greencard{CENTRAL INTERVAL}{
+        \centering
+        \[\big[\Fh_x^{-1}(0.05),\,\Fh_x^{-1}(0.95)\big]\]
+        \small $90\%$ set read from $\Fh_x$}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \goldcard{HPD (HIGHEST PREDICTIVE DENSITY) SET}{
+        \centering
+        \[\{y:\hat p(y\mid x)\ge t_x\}\]
+        \small $t_x$: the largest level with mass $\ge90\%$ under $\Fh_x$;
+        $\hat p(y\mid x)$: the density of $\Fh_x$ on a grid of bins}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 
-\begin{frame}{Synthetic example: bimodal}
-  \begin{itemize}
-    \item $X\sim\mathrm{Unif}[-1,1]^5$; given $X=x$, $Y$ is a mixture of two Gaussians:
-          \[
-            Y\mid X=x \sim w(x)\,\mathcal N\big(1.5+0.5x_2,\,0.3^2\big)
-            + \big(1-w(x)\big)\,\mathcal N\big({-1.5}+0.5\sin(\pi x_1),\,0.3^2\big),
-          \]
-          with $w(x)=1/\big(1+e^{-3(x_1+x_2)}\big)$; $x_3,x_4,x_5$ do not matter.
-    \item The conditional law is bimodal, and the weight and location of the modes change with $x$.
-  \end{itemize}
+% \begin{frame}{Synthetic example: bimodal}
+%   \begin{itemize}
+%     \item $X\sim\mathrm{Unif}[-1,1]^5$; given $X=x$, $Y$ is a mixture of two Gaussians:
+%           \[
+%             Y\mid X=x \sim w(x)\,\mathcal N\big(1.5+0.5x_2,\,0.3^2\big)
+%             + \big(1-w(x)\big)\,\mathcal N\big({-1.5}+0.5\sin(\pi x_1),\,0.3^2\big),
+%           \]
+%           with $w(x)=1/\big(1+e^{-3(x_1+x_2)}\big)$; $x_3,x_4,x_5$ do not matter.
+%     \item The conditional law is bimodal, and the weight and location of the modes change with $x$.
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{Synthetic Example: Bimodal}
+  \bluecard{THE MODEL}{
+    \centering
+    $X\sim\mathrm{Unif}[-1,1]^5$; given $X=x$, $Y$ is a mixture of two Gaussians:
+    \[
+      Y\mid X=x \sim w(x)\,\mathcal N\big(1.5+0.5x_2,\,0.3^2\big)
+      + \big(1-w(x)\big)\,\mathcal N\big({-1.5}+0.5\sin(\pi x_1),\,0.3^2\big),
+    \]
+    with $w(x)=1/\big(1+e^{-3(x_1+x_2)}\big)$.}
+
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \greencard{TWO MODES THAT MOVE}{
+        The conditional law is bimodal, and the weight and location of the modes change with $x$.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \goldcard{NOISE COVARIATES}{
+        $x_3,x_4,x_5$ do not matter: $Y$ depends only on $x_1$ and $x_2$.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Synthetic example: bimodal, true vs estimated}
+\begin{frame}{Synthetic Example: Bimodal, True vs Estimated}
   \centering
   \includegraphics[height=0.66\textheight]{figures/density_5d.pdf}
   \sayline{Coverage on test data: $0.90$ for the HPD set and $0.93$ for the central interval.}
@@ -985,7 +1065,7 @@
 
 % \begin{frame}{Synthetic example: bimodal, results}
 %   \centering
-%   \input{tables/fsnm_bimodal5d.tex}
+%   \input{../tables/fsnm_bimodal5d.tex}
 %   \begin{itemize}
 %     \item $90\%$ sets read directly from $\Fh_x$, on test data (5 seeds); cond.\ err.\ $=\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$,
 %           exact since the law is known.
@@ -1007,7 +1087,7 @@
 %       \greencard{RESULT}{
 %         \centering
 %         \renewcommand{\arraystretch}{1.35}
-%         \input{tables/fsnm_bimodal5d.tex}}
+%         \input{../tables/fsnm_bimodal5d.tex}}
 %     \end{column}
 %   \end{columns}
 % 
@@ -1027,15 +1107,15 @@
 %   \end{itemize}
 % \end{frame}
 
-\begin{frame}{One fit, many queries: regression}
+\begin{frame}{One Fit, Many Queries: Regression}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.42\textwidth}
       \bluecard{KNOWING $\kappa$ GIVES REGRESSION}{
-        Take $g(y)=y$ in the fitted operator:
+        Take $f(y)=y$ in the fitted operator:
         \[
           \widehat{\mathbb E}[Y\mid X=x]=\frac1n\sum_{i=1}^n Y_i\,\kh(x,Y_i).
         \]
-        No extra model is fitted: only $g$ changes.}
+        No extra model is fitted: only $f$ changes.}
     \end{column}
     \begin{column}{0.55\textwidth}
       \centering
@@ -1047,11 +1127,11 @@
   {\small Bimodal example with one covariate: $\mathbb E[Y\mid x]$ as a function of $x$, true (black) vs FSNM (blue).}
 \end{frame}
 
-\begin{frame}{One fit, many queries: spread}
+\begin{frame}{One Fit, Many Queries: Spread}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.42\textwidth}
       \bluecard{THE SAME $\kh$ GIVES THE SPREAD}{
-        Take $g(y)=y$ and $g(y)=y^2$:
+        Take $f(y)=y$ and $f(y)=y^2$:
         \[
           \mathrm{sd}(Y\mid x)=\sqrt{\widehat{\mathbb E}[Y^2\mid x]-\widehat{\mathbb E}[Y\mid x]^2}.
         \]
@@ -1087,19 +1167,43 @@
 %   {\small Same example: $\mathbb P(Y>1\mid x)$ as a function of $x$, true (black) vs FSNM (blue).}
 % \end{frame}
 
-\begin{frame}{The other direction: $X\mid Y$ from the same fit}
-  \begin{itemize}
-    \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator, with no refitting:
-          \[ \E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y). \]
-    \item Note that $X\in\R^p$ is multidimensional: $f$ can be any function of all the covariates.
-    \item $f=\1[X_j\le t]$: conditional CDF of a covariate given the response, hence intervals and HPD sets.
-    \item Uses:
-      \begin{itemize}
-        \item inverse problems: which $x$ are compatible with an observed $y$?
-        \item simulation-based inference: with $X=\theta\sim$ prior and $Y=$ simulated data,
-              \ $p(\theta\mid y)=\kappa(\theta,y)\,p(\theta)$.
-      \end{itemize}
-  \end{itemize}
+% \begin{frame}{The other direction: $X\mid Y$ from the same fit}
+%   \begin{itemize}
+%     \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator, with no refitting:
+%           \[ \E[u(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n u(X_i)\,\kh(X_i,y). \]
+%     \item Note that $X\in\R^p$ is multidimensional: $u$ can be any function of all the covariates.
+%     \item $u=\1[X_j\le t]$: conditional CDF of a covariate given the response, hence intervals and HPD sets.
+%     \item Uses:
+%       \begin{itemize}
+%         \item inverse problems: which $x$ are compatible with an observed $y$?
+%         \item simulation-based inference: with $X=\theta\sim$ prior and $Y=$ simulated data,
+%               \ $p(\theta\mid y)=\kappa(\theta,y)\,p(\theta)$.
+%       \end{itemize}
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{The Other Direction: $X\mid Y$ from the Same Fit}
+  \vspace{-0.4em}
+  \bluecard{THE ADJOINT, WITH NO REFITTING}{
+    \centering
+    $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator:
+    \[ \E[u(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n u(X_i)\,\kh(X_i,y). \]
+    Note that $X\in\R^p$ is multidimensional: $u$ can be any function of all the covariates.}
+
+  \smallskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \greencard{UQ FOR A COVARIATE}{
+        $u=\1[X_j\le t]$: the conditional CDF of a covariate given the response,
+        hence intervals and HPD sets.}
+    \end{column}
+    \begin{column}{0.52\textwidth}
+      \goldcard{USES}{
+        Inverse problems: which $x$ are compatible with an observed $y$?\par\smallskip
+        Simulation-based inference: $X=\theta\sim$ prior, $Y=$ data,
+        $p(\theta\mid y)=\kappa(\theta,y)\,p(\theta)$.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 % \begin{frame}{Synthetic example: bimodal, $X\mid Y$}
@@ -1110,7 +1214,7 @@
 %   \end{itemize}
 % \end{frame}
 
-\begin{frame}{Synthetic example: bimodal, $X\mid Y$, a relevant covariate}
+\begin{frame}{Synthetic Example: Bimodal, $X\mid Y$, a Relevant Covariate}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.42\textwidth}
       \bluecard{WE KNOW $x_1$ MATTERS FOR $Y$}{
@@ -1130,7 +1234,7 @@
   {\small $\mathbb E[x_1\mid Y=y]$ as a function of $y$, true (black) vs FSNM (blue).}
 \end{frame}
 
-\begin{frame}{Synthetic example: bimodal, $X\mid Y$, a noise covariate}
+\begin{frame}{Synthetic Example: Bimodal, $X\mid Y$, a Noise Covariate}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.42\textwidth}
       \bluecard{WE KNOW $x_3$ IS NOISE}{
@@ -1174,7 +1278,7 @@
 %   \end{itemize}
 % \end{frame}
 
-\begin{frame}{Synthetic example: bimodal, independence}
+\begin{frame}{Synthetic Example: Bimodal, Independence}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.40\textwidth}
       \bluecard{INDEPENDENCE MEANS $\kappa=1$}{
@@ -1197,35 +1301,80 @@
 \end{frame}
 
 
-\begin{frame}{Synthetic example: ring}
-  \begin{itemize}
-    \item $X\sim\mathrm{Unif}[-1,1]$; given $X=x$, $Y$ sits on one of the two arcs of a noisy circle:
-          \[
-            Y\mid X=x \sim \tfrac12\,\mathcal N\big(r(x),\,0.12^2\big)+\tfrac12\,\mathcal N\big({-r(x)},\,0.12^2\big),
-            \qquad r(x)=1.2\sqrt{1-x^2}.
-          \]
-    \item The middle of the ring is empty: a central interval must cover it, an HPD set need not.
-    \item FSNM trained on $5000$ pairs; both $90\%$ sets read from the same fit.
-  \end{itemize}
+% \begin{frame}{Synthetic example: ring}
+%   \begin{itemize}
+%     \item $X\sim\mathrm{Unif}[-1,1]$; given $X=x$, $Y$ sits on one of the two arcs of a noisy circle:
+%           \[
+%             Y\mid X=x \sim \tfrac12\,\mathcal N\big(r(x),\,0.12^2\big)+\tfrac12\,\mathcal N\big({-r(x)},\,0.12^2\big),
+%             \qquad r(x)=1.2\sqrt{1-x^2}.
+%           \]
+%     \item The middle of the ring is empty: a central interval must cover it, an HPD set need not.
+%     \item FSNM trained on $5000$ pairs; both $90\%$ sets read from the same fit.
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{Synthetic Example: Ring}
+  \bluecard{THE MODEL}{
+    \centering
+    $X\sim\mathrm{Unif}[-1,1]$; given $X=x$, $Y$ sits on one of the two arcs of a noisy circle:
+    \[
+      Y\mid X=x \sim \tfrac12\,\mathcal N\big(r(x),\,0.12^2\big)+\tfrac12\,\mathcal N\big({-r(x)},\,0.12^2\big),
+      \qquad r(x)=1.2\sqrt{1-x^2}.
+    \]}
+
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \greencard{THE MIDDLE IS EMPTY}{
+        A central interval must cover it; an HPD set need not.}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \goldcard{SETUP}{
+        FSNM trained on $5000$ pairs; both $90\%$ sets read from the same fit.}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Synthetic example: ring, true vs estimated}
-  \centering
-  \includegraphics[width=0.83\textwidth]{figures/ring.pdf}
-  \begin{itemize}
-    \item Left to right: true $p(y\mid x)$, FSNM $\hat p(y\mid x)$, and FSNM's $90\%$ HPD set (blue) and central interval (orange).
-    \item Similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
-  \end{itemize}
+% \begin{frame}{Synthetic example: ring, true vs estimated}
+%   \centering
+%   \includegraphics[width=0.83\textwidth]{figures/ring.pdf}
+%   \begin{itemize}
+%     \item Left to right: true $p(y\mid x)$, FSNM $\hat p(y\mid x)$, and FSNM's $90\%$ HPD set (blue) and central interval (orange).
+%     \item Similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{Synthetic Example: Ring, $Y\mid X$ and $X\mid Y$}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \bluecard{ONE FIT, BOTH DIRECTIONS}{
+        Both conditionals come from $\kappa$,
+        \[
+          \begin{aligned}
+            p(y\mid x)&=p(y)\,\kappa(x,y),\\
+            p(x\mid y)&=p(x)\,\kappa(x,y),
+          \end{aligned}
+        \]
+        so one fit $\kh$ gives both.\par\medskip
+        Given $x$, $Y$ sits on two arcs; given $y$, $X$ sits on two symmetric points.}
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \centering
+      \includegraphics[height=0.74\textheight]{figures/ring_both.pdf}
+    \end{column}
+  \end{columns}
+
+  {\small Top: true $p(y\mid x)$ and $p(x\mid y)$; bottom: FSNM estimates from the same fit.}
 \end{frame}
 
-\begin{frame}{Synthetic example: ring, $X\mid Y$}
-  \centering
-  \includegraphics[width=0.92\textwidth]{figures/ring_reverse.pdf}
-  \begin{itemize}
-    \item Left to right: true $p(x\mid y)$, FSNM $\hat p(x\mid y)$, and FSNM's $90\%$ HPD set of $X\mid y$
-          (blue).
-  \end{itemize}
-\end{frame}
+% \begin{frame}{Synthetic example: ring, $X\mid Y$}
+%   \centering
+%   \includegraphics[width=0.92\textwidth]{figures/ring_reverse.pdf}
+%   \begin{itemize}
+%     \item Left to right: true $p(x\mid y)$, FSNM $\hat p(x\mid y)$, and FSNM's $90\%$ HPD set of $X\mid y$
+%           (blue).
+%   \end{itemize}
+% \end{frame}
 
 % \begin{frame}{Synthetic example: ring, many queries}
 %   \centering
@@ -1236,7 +1385,7 @@
 %   \end{itemize}
 % \end{frame}
 
-\begin{frame}{Synthetic example: ring, the conditional mean}
+\begin{frame}{Synthetic Example: Ring, the Conditional Mean}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.42\textwidth}
       \bluecard{THE MEAN MISSES THE RING}{
@@ -1244,7 +1393,7 @@
         \[
           \mathbb E[Y\mid X=x]=0.
         \]
-        $g(y)=y$ in the fitted operator recovers this flat line.}
+        $f(y)=y$ in the fitted operator recovers this flat line.}
     \end{column}
     \begin{column}{0.55\textwidth}
       \centering
@@ -1256,11 +1405,11 @@
   {\small $\mathbb E[Y\mid x]$ as a function of $x$, true (black) vs FSNM (blue).}
 \end{frame}
 
-\begin{frame}{Synthetic example: ring, the radius}
+\begin{frame}{Synthetic Example: Ring, the Radius}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.42\textwidth}
       \bluecard{ANOTHER QUERY SHOWS THE RING}{
-        Take $g(y)=|y|$ in the same fit:
+        Take $f(y)=|y|$ in the same fit:
         \[
           \widehat{\mathbb E}[|Y|\mid X=x]=\frac1n\sum_{i=1}^n |Y_i|\,\kh(x,Y_i),
         \]
@@ -1322,7 +1471,7 @@
     \begin{column}{0.31\textwidth}
       \bluecard{UNCERTAINTY QUANTIFICATION}{
         \centering
-        $g=\mathbf 1[\,\cdot\le t]$ gives the conditional CDF,\par
+        $f=\mathbf 1[\,\cdot\le t]$ gives the conditional CDF,\par
         hence intervals and HPD sets.}
     \end{column}
     \begin{column}{0.31\textwidth}

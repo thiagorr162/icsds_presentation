@@ -79,7 +79,7 @@ def ring():
         fig, ax = plt.subplots(figsize=(4.2, 3.3), constrained_layout=True)
         ax.plot(X[:, 0], t, color=INK, lw=2, label="truth")
         ax.plot(X[:, 0], e, color=BLUE, lw=2, label="FSNM")
-        ax.set_title(title, fontsize=12)
+        ax.set_title(title.replace("g(", "f(").replace("$g=", "$f="), fontsize=12)
         ax.set_xlabel("$x$")
         if k == 0:
             ax.set_ylim(-1, 1)
@@ -130,7 +130,7 @@ def main(name="bimodal"):
         fig, ax = plt.subplots(figsize=(4.2, 3.3), constrained_layout=True)
         ax.plot(X[:, 0], t, color=INK, lw=2, label="truth")
         ax.plot(X[:, 0], e, color=BLUE, lw=2, label="FSNM")
-        ax.set_title(title, fontsize=12)
+        ax.set_title(title.replace("g(", "f(").replace("$g=", "$f="), fontsize=12)
         ax.set_xlabel("$x$" if name == "bimodal" else "$x_1$")
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
