@@ -557,28 +557,53 @@
 %   \sayline{The model to learn is simply $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$.}
 % \end{frame}
 
+% \begin{frame}{Learn the Features by Matching the True Kernel}
+%   \begin{center}
+%     Define the low-rank model $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$, with $\phi(x),\psi(y)\in\mathbb R^k$;\par
+%     we want the $\phi,\psi$ that minimize its squared $L^2(P_X\otimes P_Y)$ distance to the unknown $\kappa$:
+%   \end{center}
+%
+%   \[
+%     \min_{\phi,\psi}\ \|\kappa-\kappa_{\phi,\psi}\|^2_{L^2(P_X\otimes P_Y)}.
+%   \]
+%
+%   \begin{center}
+%     Up to a constant, this distance can be written without the unknown $\kappa$:
+%   \end{center}
+%
+%   \begin{center}
+%     \Large
+%     $\boxed{
+%     L(\phi,\psi)
+%     =\mathbb E_{P_X\otimes P_Y}[\kappa_{\phi,\psi}^2]
+%     -2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]}$
+%   \end{center}
+%
+% \end{frame}
+
 \begin{frame}{Learn the Features by Matching the True Kernel}
-  \begin{center}
-    Define the low-rank model $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$, with $\phi(x),\psi(y)\in\mathbb R^k$;\par
-    we want the $\phi,\psi$ that minimize its squared $L^2(P_X\otimes P_Y)$ distance to the unknown $\kappa$:
-  \end{center}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.44\textwidth}
+      \bluecard{LOW-RANK MODEL}{
+        \centering
+        \[\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)\]
+        \small with $\phi(x),\psi(y)\in\mathbb R^k$}
+    \end{column}
+    \begin{column}{0.06\textwidth}\centering\Large$\Longrightarrow$\end{column}
+    \begin{column}{0.44\textwidth}
+      \goldcard{WHAT WE WANT}{
+        \centering
+        \[\min_{\phi,\psi}\ \|\kappa-\kappa_{\phi,\psi}\|^2_{L^2(P_X\otimes P_Y)}\]
+        \small the closest model to the unknown $\kappa$}
+    \end{column}
+  \end{columns}
 
-  \[
-    \min_{\phi,\psi}\ \|\kappa-\kappa_{\phi,\psi}\|^2_{L^2(P_X\otimes P_Y)}.
-  \]
-
-  \begin{center}
-    Up to a constant, this distance can be written without the unknown $\kappa$:
-  \end{center}
-
-  \begin{center}
-    \Large
-    $\boxed{
-    L(\phi,\psi)
+  \medskip
+  \greencard{THE LOSS: UP TO A CONSTANT, NO UNKNOWN $\kappa$}{
+    \centering\Large
+    $L(\phi,\psi)
     =\mathbb E_{P_X\otimes P_Y}[\kappa_{\phi,\psi}^2]
-    -2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]}$
-  \end{center}
-
+    -2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]$}
 \end{frame}
 
 % \begin{frame}{The Density-Ratio Identity Removes the Unknown $\kappa$}
