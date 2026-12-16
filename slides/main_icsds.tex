@@ -629,73 +629,121 @@
 % 
 % \end{frame}
 
-\begin{frame}{We Want to Minimize the Loss}
+% \begin{frame}{We Want to Minimize the Loss}
+%   \begin{beamercolorbox}[rounded=true,sep=0.6em,wd=\linewidth,center]{friendly blue card}
+%     \textbf{Our goal:}\quad
+%     \large$\displaystyle\min_{\phi,\psi}\;L(\phi,\psi)=\mathbb E_{P_X\otimes P_Y}[\kappa_{\phi,\psi}^2]-2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]$
+%   \end{beamercolorbox}
+%
+%   \begin{center}
+%     If the variable were a \alert{vector} $\theta\in\mathbb R^p$,
+%     to minimize $f(\theta)$ we would use \textbf{gradient descent}:
+%     \[
+%       \boxed{\theta_{t+1}=\theta_t-\eta\nabla f(\theta_t)}
+%     \]
+%   \end{center}
+%
+%   \vspace{-0.6em}
+%   \begin{columns}[c,onlytextwidth]
+%     \begin{column}{0.31\textwidth}
+%       \conceptcard{CURRENT POINT}{\centering\LARGE $\theta_t$}
+%     \end{column}
+%     \begin{column}{0.05\textwidth}\centering\LARGE$+$\end{column}
+%     \begin{column}{0.31\textwidth}
+%       \goldcard{CORRECTION}{\centering\LARGE $-\eta\nabla f(\theta_t)$}
+%     \end{column}
+%     \begin{column}{0.05\textwidth}\centering\LARGE$=$\end{column}
+%     \begin{column}{0.24\textwidth}
+%       \greencard{NEXT POINT}{\centering\LARGE $\theta_{t+1}$}
+%     \end{column}
+%   \end{columns}
+%
+%   \sayline{The gradient points uphill, so each step moves in the opposite direction.}
+% \end{frame}
+%
+% \begin{frame}{Gradient Descent on a Quadratic Landscape}
+%   \begin{center}
+%     \includegraphics[width=0.95\textwidth]{figures/gradient_descent_paraboloid.png}
+%   \end{center}
+% \end{frame}
+%
+% \begin{frame}{Now the Same Idea with Functions}
+%   \[
+%     \underbrace{\theta_{t+1}=\theta_t-\eta\nabla f(\theta_t)}_{\text{vectors}}
+%     \qquad{\color{friendlyblue}\Longrightarrow}\qquad
+%     \underbrace{\boxed{\phi_{t+1}=\phi_t-\eta\nabla_\phi L(\phi_t,\psi)}}_{\text{functions, $\psi$ fixed}}
+%   \]
+%
+%   \medskip
+%   \begin{center}What do we need to define in function space?\end{center}
+%
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.31\textwidth}
+%       \bluecard{1. SEARCH SPACE}{
+%         \centering\Large $\mathcal H=L^2(P_X)^k$\par\medskip
+%         \small functions with $\mathbb E\|\phi(X)\|^2<\infty$}
+%     \end{column}
+%     \begin{column}{0.31\textwidth}
+%       \goldcard{2. GEOMETRY}{
+%         \centering\large $\langle \phi,h\rangle_{\mathcal H}=\mathbb E[\phi(X)^\top h(X)]$\par\medskip
+%         \small inner product of two functions}
+%     \end{column}
+%     \begin{column}{0.31\textwidth}
+%       \greencard{3. GRADIENT}{
+%         \centering\Large $\nabla_\phi L$\par\medskip
+%         \small which direction is uphill?}
+%     \end{column}
+%   \end{columns}
+%
+%   \sayline{The variable is now a function and the objective is the loss $L$.}
+% \end{frame}
+
+\begin{frame}{Minimize the Loss by Gradient Descent on Functions}
   \begin{beamercolorbox}[rounded=true,sep=0.6em,wd=\linewidth,center]{friendly blue card}
     \textbf{Our goal:}\quad
     \large$\displaystyle\min_{\phi,\psi}\;L(\phi,\psi)=\mathbb E_{P_X\otimes P_Y}[\kappa_{\phi,\psi}^2]-2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]$
   \end{beamercolorbox}
 
-  \begin{center}
-    If the variable were a \alert{vector} $\theta\in\mathbb R^p$,
-    to minimize $f(\theta)$ we would use \textbf{gradient descent}:
-    \[
-      \boxed{\theta_{t+1}=\theta_t-\eta\nabla f(\theta_t)}
-    \]
-  \end{center}
-
-  \vspace{-0.6em}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.31\textwidth}
-      \conceptcard{CURRENT POINT}{\centering\LARGE $\theta_t$}
-    \end{column}
-    \begin{column}{0.05\textwidth}\centering\LARGE$+$\end{column}
-    \begin{column}{0.31\textwidth}
-      \goldcard{CORRECTION}{\centering\LARGE $-\eta\nabla f(\theta_t)$}
-    \end{column}
-    \begin{column}{0.05\textwidth}\centering\LARGE$=$\end{column}
-    \begin{column}{0.24\textwidth}
-      \greencard{NEXT POINT}{\centering\LARGE $\theta_{t+1}$}
-    \end{column}
-  \end{columns}
-
-  \sayline{The gradient points uphill, so each step moves in the opposite direction.}
-\end{frame}
-
-\begin{frame}{Gradient Descent on a Quadratic Landscape}
-  \begin{center}
-    \includegraphics[width=0.95\textwidth]{figures/gradient_descent_paraboloid.png}
-  \end{center}
-\end{frame}
-
-\begin{frame}{Now the Same Idea with Functions}
-  \[
-    \underbrace{\theta_{t+1}=\theta_t-\eta\nabla f(\theta_t)}_{\text{vectors}}
-    \qquad{\color{friendlyblue}\Longrightarrow}\qquad
-    \underbrace{\boxed{\phi_{t+1}=\phi_t-\eta\nabla_\phi L(\phi_t,\psi)}}_{\text{functions, $\psi$ fixed}}
-  \]
-
   \medskip
-  \begin{center}What do we need to define in function space?\end{center}
-
   \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.31\textwidth}
-      \bluecard{1. SEARCH SPACE}{
-        \centering\Large $\mathcal H=L^2(P_X)^k$\par\medskip
-        \small functions with $\mathbb E\|\phi(X)\|^2<\infty$}
+    \begin{column}{0.47\textwidth}
+      \goldcard{FUNCTIONAL GRADIENT DESCENT}{
+        \centering
+        With $\psi$ fixed, step in the function $\phi$:
+        \[
+          \phi_{t+1}=\phi_t-\eta\nabla_\phi L(\phi_t,\psi)
+        \]
+        \small and the same for $\psi$ with $\phi$ fixed.}
     \end{column}
-    \begin{column}{0.31\textwidth}
-      \goldcard{2. GEOMETRY}{
-        \centering\large $\langle \phi,h\rangle_{\mathcal H}=\mathbb E[\phi(X)^\top h(X)]$\par\medskip
-        \small inner product of two functions}
-    \end{column}
-    \begin{column}{0.31\textwidth}
-      \greencard{3. GRADIENT}{
-        \centering\Large $\nabla_\phi L$\par\medskip
-        \small which direction is uphill?}
+    \begin{column}{0.47\textwidth}
+      \greencard{THE SAME IDEA AS GRADIENT BOOSTING}{
+        \centering
+        Boosting minimizes a risk, e.g.\ $R(h)=\mathbb E[(Y-h(X))^2]$:
+        \[
+          h_{t+1}=h_t-\eta\nabla R(h_t)
+        \]
+        \small with each step fitted by a tree.}
     \end{column}
   \end{columns}
-
-  \sayline{The variable is now a function and the objective is the loss $L$.}
+%   \begin{center}What do we need to define in function space?\end{center}
+%
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.31\textwidth}
+%       \bluecard{1. SEARCH SPACE}{
+%         \centering\Large $\mathcal H=L^2(P_X)^k$\par\medskip
+%         \small functions with $\mathbb E\|\phi(X)\|^2<\infty$}
+%     \end{column}
+%     \begin{column}{0.31\textwidth}
+%       \goldcard{2. GEOMETRY}{
+%         \centering\large $\langle \phi,h\rangle_{\mathcal H}=\mathbb E[\phi(X)^\top h(X)]$\par\medskip
+%         \small inner product of two functions}
+%     \end{column}
+%     \begin{column}{0.31\textwidth}
+%       \greencard{3. GRADIENT}{
+%         \centering\Large $\nabla_\phi L$\par\medskip
+%         \small which direction is uphill?}
+%     \end{column}
+%   \end{columns}
 \end{frame}
 
 % \begin{frame}{A Functional Derivative Asks: ``What If We Perturb $\phi$?''}
@@ -881,6 +929,8 @@
   \includegraphics[width=0.85\textwidth]{figures/00_rank3_close_spectrum.pdf}
 
   {\small Left to right: true $\kappa$, FSNM estimate $\kh$, and the error $\kh-\kappa$.}
+
+  \sayline{The blocky pattern comes from the decision trees used in the functional updates.}
 \end{frame}
 
 
