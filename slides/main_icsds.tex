@@ -472,7 +472,7 @@
   \end{columns}
 
   \vspace{-0.3em}
-  \goldcard{SPECTRAL EXPANSION OF $\kappa$ \;(if $\kappa\in L^2(P_X\otimes P_Y)$)}{
+  \goldcard{\textmd{$\kappa$ inherits the SVD of $\mathcal E$ \;(if $\kappa\in L^2(P_X\otimes P_Y)$)}}{
     \centering
     $
       \kappa(x,y)=1+\sum_{j\ge1}\sigma_j\,\phi_j^\star(x)\,\psi_j^\star(y),
@@ -584,7 +584,7 @@
 \begin{frame}{Learn the Features by Matching the True Kernel}
   \begin{columns}[c,onlytextwidth]
     \begin{column}{0.44\textwidth}
-      \bluecard{LOW-RANK MODEL}{
+      \bluecard{\textmd{We define a low-rank model for $\kappa$, its truncated SVD}}{
         \centering
         \[\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)\]
         \small with $\phi(x),\psi(y)\in\mathbb R^k$}
@@ -698,36 +698,36 @@
   \sayline{The variable is now a function and the objective is the loss $L$.}
 \end{frame}
 
-\begin{frame}{A Functional Derivative Asks: ``What If We Perturb $\phi$?''}
-  \begin{center}
-    \Large $\phi$
-    \quad{\color{friendlyblue}$\longrightarrow$}\quad
-    $\phi+\varepsilon h$
-    \qquad{\small perturb $\phi$ in direction $h$}
-  \end{center}
-
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \conceptcard{Directional change}{
-        \[
-          DL(\phi)[h]
-          =\lim_{\varepsilon\to0}
-          \frac{L(\phi+\varepsilon h,\psi)-L(\phi,\psi)}{\varepsilon}
-        \]
-        This is a number for each direction $h$.}
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \bluecard{Functional gradient}{
-        \[
-          DL(\phi)[h]
-          =\langle h,\nabla_\phi L\rangle_{\mathcal H}
-        \]
-        Riesz represents all directional changes by one gradient function.}
-    \end{column}
-  \end{columns}
-
-  \sayline{It is the usual derivative idea, but the variable is a function.}
-\end{frame}
+% \begin{frame}{A Functional Derivative Asks: ``What If We Perturb $\phi$?''}
+%   \begin{center}
+%     \Large $\phi$
+%     \quad{\color{friendlyblue}$\longrightarrow$}\quad
+%     $\phi+\varepsilon h$
+%     \qquad{\small perturb $\phi$ in direction $h$}
+%   \end{center}
+% 
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.47\textwidth}
+%       \conceptcard{Directional change}{
+%         \[
+%           DL(\phi)[h]
+%           =\lim_{\varepsilon\to0}
+%           \frac{L(\phi+\varepsilon h,\psi)-L(\phi,\psi)}{\varepsilon}
+%         \]
+%         This is a number for each direction $h$.}
+%     \end{column}
+%     \begin{column}{0.47\textwidth}
+%       \bluecard{Functional gradient}{
+%         \[
+%           DL(\phi)[h]
+%           =\langle h,\nabla_\phi L\rangle_{\mathcal H}
+%         \]
+%         Riesz represents all directional changes by one gradient function.}
+%     \end{column}
+%   \end{columns}
+% 
+%   \sayline{It is the usual derivative idea, but the variable is a function.}
+% \end{frame}
 
 \begin{frame}{Now We Minimize the Loss with Functional Gradient Descent}
   \begin{center}
