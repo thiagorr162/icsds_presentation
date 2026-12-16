@@ -129,7 +129,7 @@
   \end{beamercolorbox}}
 
 \title{Functional Newton Methods for Operator Learning}
-\subtitle{Learning conditional probabilities via conditional expectation operators}
+\subtitle{and how we use it for uncertainty quantification}
 \author{Thiago R.\ Ramos \\[2pt] {\small joint with Alek Fröhlich, Daniel Perazzo, Massimiliano Pontil}}
 \institute{Federal University of São Carlos \quad|\quad CSML, Istituto Italiano di Tecnologia}
 \date{ICSDS 2026, Reliable Statistical Learning: Calibration, Coverage, and Uncertainty}
@@ -182,6 +182,7 @@
 
 \begin{frame}{Why: The Operator Gives Uncertainty Quantification}
   \begin{center}
+    $\boxed{(\mathcal E f)(x)=\mathbb E\bigl[f(Y)\mid X=x\bigr]}$\par\smallskip
     Knowing $\mathcal E$ means knowing the whole conditional law of $Y$ given $X=x$.
   \end{center}
 
