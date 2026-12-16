@@ -108,6 +108,21 @@ def main(name="bimodal"):
     fig.savefig(out)
     print("wrote", out)
 
+    # one panel per file, for slides that put a box next to a single query
+    stem = "queries" if name == "bimodal" else f"queries_{name}"
+    for t, e, title, key in zip(true, est, titles, ("mean", "sd", "tail")):
+        fig, ax = plt.subplots(figsize=(4.2, 3.3), constrained_layout=True)
+        ax.plot(X[:, 0], t, color=INK, lw=2, label="truth")
+        ax.plot(X[:, 0], e, color=BLUE, lw=2, label="FSNM")
+        ax.set_title(title, fontsize=12)
+        ax.set_xlabel("$x$" if name == "bimodal" else "$x_1$")
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.legend(frameon=False, fontsize=10)
+        out = ROOT / "slides" / "figures" / f"{stem}_{key}.pdf"
+        fig.savefig(out)
+        print("wrote", out)
+
 
 if __name__ == "__main__":
     import argparse

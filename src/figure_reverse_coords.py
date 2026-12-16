@@ -70,7 +70,28 @@ def main(name):
     fig.savefig(out, bbox_inches="tight")
     print("wrote", out)
 
+    # one panel per file, for slides that put a box next to a single covariate
+    for j, label, binary in panels:
+        fig, ax = plt.subplots(figsize=(4.2, 3.3), constrained_layout=True)
+        ax.plot(yc, np.array([xm[g, j].mean() for g in groups]), color=INK, lw=2, label="true")
+        ax.plot(yc, W @ x[:, j], color=BLUE, lw=2, label="FSNM")
+        if not binary:
+            ax.set_ylim(-0.8, 0.8)
+            ax.set_title(f"E[{label}$\\mid y$]")
+        else:
+            ax.set_ylim(-0.05, 1.05)
+            ax.set_title(f"P({label}$=1\\mid y$)")
+        ax.set_xlabel("$y$")
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.legend(frameon=False, fontsize=10)
+        out = ROOT / "slides" / "figures" / f"reverse_{name}_x{j + 1}.pdf"
+        fig.savefig(out)
+        print("wrote", out)
+
 
 if __name__ == "__main__":
-    for name in PANELS:
+    import sys
+
+    for name in sys.argv[1:] or PANELS:
         main(name)

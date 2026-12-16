@@ -412,7 +412,9 @@
 % \end{frame}
 
 \begin{frame}{How: Learn the SVD of $\mathcal E$}
-  \vspace{-0.8em}
+  \vspace{-0.3em}
+  {\centering If $\mathcal E$ is compact, it has an SVD, as a matrix does; $\sigma_0=1$ and $\phi_0^\star=\psi_0^\star=1$.\par}
+  \smallskip
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.47\textwidth}
       \conceptcard{MATRIX $A\in\mathbb R^{m\times n}$}{
@@ -436,9 +438,6 @@
     \end{column}
   \end{columns}
 
-  \begin{center}
-    If $\mathcal E$ is compact, it has an SVD, as a matrix does; $\sigma_0=1$ and $\phi_0^\star=\psi_0^\star=1$.
-  \end{center}
 
   \greencard{TRUNCATION}{
     \centering
@@ -524,87 +523,54 @@
 %   \vfill
 % \end{frame}
 
-\begin{frame}{A Low-Rank Model Makes $\kappa$ Learnable}
-  \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.30\textwidth}
-      \bluecard{KNOWN BASELINE}{
-        \centering\Huge $1$\par\medskip
-        \small independence component\par
-        $\sigma_0=1$}
-    \end{column}
-    \begin{column}{0.08\textwidth}\centering\Huge$+$\end{column}
-    \begin{column}{0.58\textwidth}
-      \goldcard{LEARNED LOW-RANK CORRECTION}{
-        \centering\Large
-        \[\sum_{j=1}^k\sigma_j\phi_j^\star(x)\psi_j^\star(y)\]
-        \small keep only $k$ nonconstant components}
-    \end{column}
-  \end{columns}
-
-  \vspace{-0.3em}
-  Absorb $\sqrt{\sigma_j}$ and stack the functions into two feature vectors:
-  \small
-  \[
-    \phi(x)=
-    \begin{pmatrix}\sqrt{\sigma_1}\phi_1^\star(x)\\[-0.2em]\vdots\\[-0.2em]
-    \sqrt{\sigma_k}\phi_k^\star(x)\end{pmatrix},
-    \qquad
-    \psi(y)=
-    \begin{pmatrix}\sqrt{\sigma_1}\psi_1^\star(y)\\[-0.2em]\vdots\\[-0.2em]
-    \sqrt{\sigma_k}\psi_k^\star(y)\end{pmatrix}.
-  \]
-
-  \vspace{-1.0em}
-  \sayline{The model to learn is simply $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$.}
-\end{frame}
+% \begin{frame}{A Low-Rank Model Makes $\kappa$ Learnable}
+%   \begin{columns}[c,onlytextwidth]
+%     \begin{column}{0.30\textwidth}
+%       \bluecard{KNOWN BASELINE}{
+%         \centering\Huge $1$\par\medskip
+%         \small independence component\par
+%         $\sigma_0=1$}
+%     \end{column}
+%     \begin{column}{0.08\textwidth}\centering\Huge$+$\end{column}
+%     \begin{column}{0.58\textwidth}
+%       \goldcard{LEARNED LOW-RANK CORRECTION}{
+%         \centering\Large
+%         \[\sum_{j=1}^k\sigma_j\phi_j^\star(x)\psi_j^\star(y)\]
+%         \small keep only $k$ nonconstant components}
+%     \end{column}
+%   \end{columns}
+% 
+%   \vspace{-0.3em}
+%   Absorb $\sqrt{\sigma_j}$ and stack the functions into two feature vectors:
+%   \small
+%   \[
+%     \phi(x)=
+%     \begin{pmatrix}\sqrt{\sigma_1}\phi_1^\star(x)\\[-0.2em]\vdots\\[-0.2em]
+%     \sqrt{\sigma_k}\phi_k^\star(x)\end{pmatrix},
+%     \qquad
+%     \psi(y)=
+%     \begin{pmatrix}\sqrt{\sigma_1}\psi_1^\star(y)\\[-0.2em]\vdots\\[-0.2em]
+%     \sqrt{\sigma_k}\psi_k^\star(y)\end{pmatrix}.
+%   \]
+% 
+%   \vspace{-1.0em}
+%   \sayline{The model to learn is simply $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$.}
+% \end{frame}
 
 \begin{frame}{Learn the Features by Matching the True Kernel}
   \begin{center}
-    Compare the unknown $\kappa$ with the low-rank model
-    $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$
-    in squared $L^2(P_X\otimes P_Y)$ distance:
+    Define the low-rank model $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$, with $\phi(x),\psi(y)\in\mathbb R^k$;\par
+    we want the $\phi,\psi$ that minimize its squared $L^2(P_X\otimes P_Y)$ distance to the unknown $\kappa$:
   \end{center}
 
   \[
-    \mathcal L(\phi,\psi)
-    =\|\kappa-\kappa_{\phi,\psi}\|^2
-    =\underbrace{\mathbb E[\kappa^2]}_{\text{constant}}
-    -2\underbrace{\mathbb E[\kappa\,\kappa_{\phi,\psi}]}_{\text{cross term}}
-    +\underbrace{\mathbb E[\kappa_{\phi,\psi}^2]}_{\text{model term}}.
+    \min_{\phi,\psi}\ \|\kappa-\kappa_{\phi,\psi}\|^2_{L^2(P_X\otimes P_Y)}.
   \]
 
-  \medskip
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.30\textwidth}
-      \conceptcard{CONSTANT}{
-        Does not depend on $\phi,\psi$.\par\medskip
-        \centering\alert{Drop it.}}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \goldcard{CROSS TERM}{
-        Contains unknown $\kappa$.}
-    \end{column}
-    \begin{column}{0.32\textwidth}
-      \bluecard{MODEL TERM}{
-        Depends only on our model.}
-    \end{column}
-  \end{columns}
+  \begin{center}
+    Up to a constant, this distance can be written without the unknown $\kappa$:
+  \end{center}
 
-  \sayline{Only the cross term looks problematic, and the density-ratio identity fixes it.}
-\end{frame}
-
-\begin{frame}{The Density-Ratio Identity Removes the Unknown $\kappa$}
-  \bluecard{WHY THE IDENTITY HOLDS}{
-    \begin{align*}
-      \mathbb E_{P_X\otimes P_Y}[\kappa(X,Y)\,\kappa_{\phi,\psi}(X,Y)]
-      &=\int \kappa_{\phi,\psi}(x,y)\,\kappa(x,y)p_X(x)p_Y(y)\,dx\,dy\\
-      &=\int \kappa_{\phi,\psi}(x,y)\,p_{X,Y}(x,y)\,dx\,dy\\
-      &=\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}(X,Y)].
-    \end{align*}}
-
-  \vspace{-0.3em}
-  The cross term no longer contains the unknown $\kappa$, and the objective becomes
-  \medskip
   \begin{center}
     \Large
     $\boxed{
@@ -613,8 +579,30 @@
     -2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]}$
   \end{center}
 
-
 \end{frame}
+
+% \begin{frame}{The Density-Ratio Identity Removes the Unknown $\kappa$}
+%   \bluecard{WHY THE IDENTITY HOLDS}{
+%     \begin{align*}
+%       \mathbb E_{P_X\otimes P_Y}[\kappa(X,Y)\,\kappa_{\phi,\psi}(X,Y)]
+%       &=\int \kappa_{\phi,\psi}(x,y)\,\kappa(x,y)p_X(x)p_Y(y)\,dx\,dy\\
+%       &=\int \kappa_{\phi,\psi}(x,y)\,p_{X,Y}(x,y)\,dx\,dy\\
+%       &=\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}(X,Y)].
+%     \end{align*}}
+% 
+%   \vspace{-0.3em}
+%   The cross term no longer contains the unknown $\kappa$, and the objective becomes
+%   \medskip
+%   \begin{center}
+%     \Large
+%     $\boxed{
+%     L(\phi,\psi)
+%     =\mathbb E_{P_X\otimes P_Y}[\kappa_{\phi,\psi}^2]
+%     -2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]}$
+%   \end{center}
+% 
+% 
+% \end{frame}
 
 \begin{frame}{We Want to Minimize the Loss}
   \begin{beamercolorbox}[rounded=true,sep=0.6em,wd=\linewidth,center]{friendly blue card}
@@ -925,18 +913,78 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{One fit, many queries}
-  \begin{itemize}
-    \item Same $\kh$, different $g$, no refitting: \
-          $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$.
-  \end{itemize}
-  \centering
-  \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
-  \begin{itemize}
-    \item Bimodal example with one covariate: true (black) vs FSNM (blue) mean, standard deviation
-          and $\Prob(Y>1\mid x)$, as functions of $x$.
-  \end{itemize}
+% \begin{frame}{One fit, many queries}
+%   \begin{itemize}
+%     \item Same $\kh$, different $g$, no refitting: \
+%           $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$.
+%   \end{itemize}
+%   \centering
+%   \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
+%   \begin{itemize}
+%     \item Bimodal example with one covariate: true (black) vs FSNM (blue) mean, standard deviation
+%           and $\Prob(Y>1\mid x)$, as functions of $x$.
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{One fit, many queries: regression}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \bluecard{KNOWING $\kappa$ GIVES REGRESSION}{
+        Take $g(y)=y$ in the fitted operator:
+        \[
+          \widehat{\mathbb E}[Y\mid X=x]=\frac1n\sum_{i=1}^n Y_i\,\kh(x,Y_i).
+        \]
+        No extra model is fitted: only $g$ changes.}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/queries_mean.pdf}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\small Bimodal example with one covariate: $\mathbb E[Y\mid x]$ as a function of $x$, true (black) vs FSNM (blue).}
 \end{frame}
+
+\begin{frame}{One fit, many queries: spread}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \bluecard{THE SAME $\kh$ GIVES THE SPREAD}{
+        Take $g(y)=y$ and $g(y)=y^2$:
+        \[
+          \mathrm{sd}(Y\mid x)=\sqrt{\widehat{\mathbb E}[Y^2\mid x]-\widehat{\mathbb E}[Y\mid x]^2}.
+        \]
+        No extra model is fitted.}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/queries_sd.pdf}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\small Same example: $\mathrm{sd}(Y\mid x)$ as a function of $x$, true (black) vs FSNM (blue).}
+\end{frame}
+
+% \begin{frame}{One fit, many queries: tails}
+%   \begin{columns}[c,onlytextwidth]
+%     \begin{column}{0.42\textwidth}
+%       \bluecard{THE SAME $\kh$ GIVES TAIL PROBABILITIES}{
+%         Take $g(y)=\mathbf 1[y>1]$:
+%         \[
+%           \widehat{\mathbb P}(Y>1\mid x)=\frac1n\sum_{i=1}^n \mathbf 1[Y_i>1]\,\kh(x,Y_i).
+%         \]
+%         No extra model is fitted.}
+%     \end{column}
+%     \begin{column}{0.55\textwidth}
+%       \centering
+%       \includegraphics[width=\linewidth]{figures/queries_tail.pdf}
+%     \end{column}
+%   \end{columns}
+% 
+%   \medskip
+%   {\small Same example: $\mathbb P(Y>1\mid x)$ as a function of $x$, true (black) vs FSNM (blue).}
+% \end{frame}
 
 \begin{frame}{The other direction: $X\mid Y$ from the same fit}
   \begin{itemize}
@@ -953,36 +1001,98 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: bimodal, $X\mid Y$}
-  \centering
-  \includegraphics[width=0.96\textwidth]{figures/reverse_bimodal5d.pdf}
-  \begin{itemize}
-    \item $\E[x_j\mid Y=y]$ as a function of $y$, true (black) vs FSNM (blue), for $x_1$, $x_2$ and the noise $x_3$.
-  \end{itemize}
+% \begin{frame}{Synthetic example: bimodal, $X\mid Y$}
+%   \centering
+%   \includegraphics[width=0.96\textwidth]{figures/reverse_bimodal5d.pdf}
+%   \begin{itemize}
+%     \item $\E[x_j\mid Y=y]$ as a function of $y$, true (black) vs FSNM (blue), for $x_1$, $x_2$ and the noise $x_3$.
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{Synthetic example: bimodal, $X\mid Y$, a relevant covariate}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \bluecard{WE KNOW $x_1$ MATTERS FOR $Y$}{
+        $x_1$ sets the weight $w(x)$ of the modes and the location of the lower mode.\par\medskip
+        So $\mathbb E[x_1\mid Y=y]$ must change with $y$, and the same $\kh$ recovers it:
+        \[
+          \widehat{\mathbb E}[x_1\mid Y=y]=\frac1n\sum_{i=1}^n X_{i1}\,\kh(X_i,y).
+        \]}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/reverse_bimodal5d_x1.pdf}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\small $\mathbb E[x_1\mid Y=y]$ as a function of $y$, true (black) vs FSNM (blue).}
 \end{frame}
 
-\begin{frame}{Independence: $\kappa\approx1$}
-  \begin{itemize}
-    \item Note that $X\perp Y$ \ $\iff$ \ $p(x,y)=p(x)\,p(y)$ \ $\iff$ \ $\kappa\equiv1$.
-    \item For one covariate $X_j$, average $\kappa=p(y\mid x)/p(y)$ over the others, $x_{-j}$:
-          \[
-            \begin{aligned}
-              \E\big[\kappa(X,y)\mid X_j=t\big]
-              &=\frac{1}{p(y)}\int p(y\mid t,x_{-j})\,p(x_{-j}\mid t)\,dx_{-j}
-              =\frac{p(y\mid X_j=t)}{p(y)}.
-            \end{aligned}
-          \]
-    \item So $Y\perp X_j$ \ $\iff$ \ $\E\big[\kappa(X,y)\mid X_j=t\big]=1$: testable with the same fit $\kh$.
-  \end{itemize}
+\begin{frame}{Synthetic example: bimodal, $X\mid Y$, a noise covariate}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \bluecard{WE KNOW $x_3$ IS NOISE}{
+        $Y$ does not depend on $x_3$, so for every $y$
+        \[
+          \mathbb E[x_3\mid Y=y]=\mathbb E[x_3]=0.
+        \]
+        The same $\kh$ gives a flat curve at $0$.}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/reverse_bimodal5d_x3.pdf}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\small $\mathbb E[x_3\mid Y=y]$ as a function of $y$, true (black) vs FSNM (blue).}
 \end{frame}
+
+% \begin{frame}{Independence: $\kappa\approx1$}
+%   \begin{itemize}
+%     \item Note that $X\perp Y$ \ $\iff$ \ $p(x,y)=p(x)\,p(y)$ \ $\iff$ \ $\kappa\equiv1$.
+%     \item For one covariate $X_j$, average $\kappa=p(y\mid x)/p(y)$ over the others, $x_{-j}$:
+%           \[
+%             \begin{aligned}
+%               \E\big[\kappa(X,y)\mid X_j=t\big]
+%               &=\frac{1}{p(y)}\int p(y\mid t,x_{-j})\,p(x_{-j}\mid t)\,dx_{-j}
+%               =\frac{p(y\mid X_j=t)}{p(y)}.
+%             \end{aligned}
+%           \]
+%     \item So $Y\perp X_j$ \ $\iff$ \ $\E\big[\kappa(X,y)\mid X_j=t\big]=1$: testable with the same fit $\kh$.
+%   \end{itemize}
+% \end{frame}
+%
+% \begin{frame}{Synthetic example: bimodal, independence}
+%   \centering
+%   \includegraphics[height=0.59\textheight]{figures/independence_bimodal5d.pdf}
+%   \begin{itemize}
+%     \item $\E[\kappa(X,y)\mid X_j=t]$ for $x_1$ (enters the law) and $x_3$ (noise), true (top) vs FSNM (bottom); white $=1$.
+%     \item Mean distance to $1$: $0.55$ for $x_1$, $0.53$ for $x_2$, at most $0.05$ for the noise $x_3,x_4,x_5$.
+%   \end{itemize}
+% \end{frame}
 
 \begin{frame}{Synthetic example: bimodal, independence}
-  \centering
-  \includegraphics[height=0.59\textheight]{figures/independence_bimodal5d.pdf}
-  \begin{itemize}
-    \item $\E[\kappa(X,y)\mid X_j=t]$ for $x_1$ (enters the law) and $x_3$ (noise), true (top) vs FSNM (bottom); white $=1$.
-    \item Mean distance to $1$: $0.55$ for $x_1$, $0.53$ for $x_2$, at most $0.05$ for the noise $x_3,x_4,x_5$.
-  \end{itemize}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \bluecard{INDEPENDENCE MEANS $\kappa=1$}{
+        Since $\kappa=p(x,y)/\{p(x)\,p(y)\}$,
+        \[ X\perp Y \iff \kappa\equiv1. \]
+        We can use this to test each covariate:
+        \[
+          Y\perp X_j \iff \mathbb E\big[\kappa(X,y)\mid X_j=t\big]=1,
+        \]
+        checked with the same $\kh$.}
+    \end{column}
+    \begin{column}{0.57\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/independence_bimodal5d.pdf}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\small $\mathbb E[\kappa(X,y)\mid X_j=t]$ for $x_1$ (enters the law) and $x_3$ (noise), true (top) vs FSNM (bottom); white $=1$.}
 \end{frame}
 
 
@@ -1026,39 +1136,70 @@
 \end{frame}
 
 
+% \begin{frame}{Summary}
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.31\textwidth}
+%       \bluecard{1. OPERATOR VIEW}{
+%         \centering
+%         Learn the map
+%         \[
+%           f\longmapsto\mathbb E[f(Y)\mid X=\cdot]
+%         \]
+%         instead of one regression target.}
+%     \end{column}
+%     \begin{column}{0.31\textwidth}
+%       \goldcard{2. LOW-RANK MODEL}{
+%         \centering
+%         Represent the density ratio as
+%         \[
+%           \kappa(x,y)\approx1+\phi(x)^\top\psi(y).
+%         \]
+%         }
+%     \end{column}
+%     \begin{column}{0.31\textwidth}
+%       \greencard{3. FUNCTIONAL NEWTON}{
+%         \centering
+%         Learn $\phi$ and $\psi$ with alternating Newton steps built from ordinary regressions.}
+%     \end{column}
+%   \end{columns}
+%
+%   \bigskip
+%   \begin{itemize}
+%     \item The same $\kh$ gives $Y\mid X$ and $X\mid Y$: conditional CDFs, hence intervals and HPD sets,
+%           other conditional statistics, and independence checks, with no refitting.
+%     \item The paper has more experiments and comparisons with other methods.
+%   \end{itemize}
+% \end{frame}
+
 \begin{frame}{Summary}
+  \conceptcard{ONE FIT}{
+    \centering
+    $\kh(x,y)=1+\hat\phi(x)^\top\hat\psi(y)$, learned with functional Newton steps, each one a tree regression.}
+
+  \medskip
   \begin{columns}[T,onlytextwidth]
     \begin{column}{0.31\textwidth}
-      \bluecard{1. OPERATOR VIEW}{
+      \bluecard{UNCERTAINTY QUANTIFICATION}{
         \centering
-        Learn the map
-        \[
-          f\longmapsto\mathbb E[f(Y)\mid X=\cdot]
-        \]
-        instead of one regression target.}
+        $g=\mathbf 1[\,\cdot\le t]$ gives the conditional CDF,\par
+        hence intervals and HPD sets.}
     \end{column}
     \begin{column}{0.31\textwidth}
-      \goldcard{2. LOW-RANK MODEL}{
+      \greencard{MANY QUERIES, BOTH WAYS}{
         \centering
-        Represent the density ratio as
-        \[
-          \kappa(x,y)\approx1+\phi(x)^\top\psi(y).
-        \]
-        }
+        Mean, spread, \dots\ of $Y\mid X$,\par
+        and of $X\mid Y$ from the same $\kh$.}
     \end{column}
     \begin{column}{0.31\textwidth}
-      \greencard{3. FUNCTIONAL NEWTON}{
+      \goldcard{INDEPENDENCE}{
         \centering
-        Learn $\phi$ and $\psi$ with alternating Newton steps built from ordinary regressions.}
+        $Y\perp X_j$ if and only if\par
+        $\mathbb E[\kappa(X,y)\mid X_j=t]=1$,\par
+        checked with the same $\kh$.}
     \end{column}
   \end{columns}
 
-  \bigskip
-  \begin{itemize}
-    \item The same $\kh$ gives $Y\mid X$ and $X\mid Y$: conditional CDFs, hence intervals and HPD sets,
-          other conditional statistics, and independence checks, with no refitting.
-    \item The paper has more experiments and comparisons with other methods.
-  \end{itemize}
+  \sayline{The paper has more experiments and comparisons with other methods.}
 \end{frame}
 
 
