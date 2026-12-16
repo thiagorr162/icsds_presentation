@@ -448,19 +448,12 @@
 \end{frame}
 
 \begin{frame}{The Density Ratio $\kappa$ Defines the Operator}
-  \vspace{-0.4em}
+  \vspace{-0.3em}
   {\centering $\mathcal E$ has a simpler representation through a kernel: it is an integral operator.\par}
 
   \begin{columns}[c,onlytextwidth]
-    \begin{column}{0.30\textwidth}
-      \bluecard{DENSITY RATIO}{
-        \centering
-        \[\kappa(x,y)=\frac{p_{X,Y}(x,y)}{p_X(x)p_Y(y)}\]
-        \small joint law vs.\ independence}
-    \end{column}
-    \begin{column}{0.05\textwidth}\centering\Large$\Longrightarrow$\end{column}
     \begin{column}{0.62\textwidth}
-      \greencard{THE OPERATOR FROM $\kappa$ AND $f$}{
+      \greencard{THE OPERATOR AS AN INTEGRAL}{
         \footnotesize
         \begin{align*}
           (\mathcal Ef)(x)
@@ -469,9 +462,16 @@
           &=\boxed{\int f(y)\,\kappa(x,y)\,dP_Y(y)}
         \end{align*}}
     \end{column}
+    \begin{column}{0.05\textwidth}\centering\Large$\Longrightarrow$\end{column}
+    \begin{column}{0.30\textwidth}
+      \bluecard{THE KERNEL: DENSITY RATIO}{
+        \centering
+        \[\kappa(x,y)=\frac{p_{X,Y}(x,y)}{p_X(x)p_Y(y)}\]
+        \small joint law vs.\ independence}
+    \end{column}
   \end{columns}
 
-  \smallskip
+  \vspace{-0.3em}
   \goldcard{SPECTRAL EXPANSION OF $\kappa$ \;(if $\kappa\in L^2(P_X\otimes P_Y)$)}{
     \centering
     $
