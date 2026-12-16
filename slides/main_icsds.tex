@@ -907,14 +907,35 @@
   \end{itemize}
 \end{frame}
 
+% \begin{frame}{Synthetic example: bimodal, results}
+%   \centering
+%   \input{tables/fsnm_bimodal5d.tex}
+%   \begin{itemize}
+%     \item $90\%$ sets read directly from $\Fh_x$, on test data (5 seeds); cond.\ err.\ $=\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$,
+%           exact since the law is known.
+%     \item Both cover at least $90\%$; the HPD set is half the size of the central interval, with lower cond.\ err.
+%   \end{itemize}
+% \end{frame}
+
 \begin{frame}{Synthetic example: bimodal, results}
-  \centering
-  \input{tables/fsnm_bimodal5d.tex}
-  \begin{itemize}
-    \item $90\%$ sets read directly from $\Fh_x$, on test data (5 seeds); cond.\ err.\ $=\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$,
-          exact since the law is known.
-    \item Both cover at least $90\%$; the HPD set is half the size of the central interval, with lower cond.\ err.
-  \end{itemize}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.40\textwidth}
+      \bluecard{SETUP}{
+        $90\%$ sets read directly from $\Fh_x$: central interval and HPD set.\par\medskip
+        Conditional error, exact since the law is known:
+        \[
+          \mathbb E_X\big|\mathbb P(Y\in\Ch(X)\mid X)-0.9\big|.
+        \]}
+    \end{column}
+    \begin{column}{0.56\textwidth}
+      \greencard{RESULT}{
+        \centering
+        \renewcommand{\arraystretch}{1.35}
+        \input{tables/fsnm_bimodal5d.tex}}
+    \end{column}
+  \end{columns}
+
+  \sayline{Both cover at least $90\%$; the HPD set is half the size, with lower conditional error.}
 \end{frame}
 
 % \begin{frame}{One fit, many queries}
