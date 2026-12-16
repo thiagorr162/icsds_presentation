@@ -1,0 +1,1109 @@
+% RBras-style version of the ICSDS talk: RBras slides up to the algorithm, then the ICSDS examples.
+\def\friendlyversion{1}
+\documentclass[10pt,aspectratio=169]{beamer}
+
+% Compile main_friendly.tex to enable the presentation-friendly layer below.
+% Compiling this file directly keeps the original slides unchanged.
+\newif\iffriendly
+\ifdefined\friendlyversion
+  \friendlytrue
+\else
+  \friendlyfalse
+\fi
+
+\usetheme{Madrid}
+\usecolortheme{seahorse}
+\setbeamertemplate{navigation symbols}{}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{qrcode}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{booktabs}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\kh}{\widehat{\kappa}}
+\newcommand{\Fh}{\widehat{F}}
+\newcommand{\Ch}{\widehat{C}}
+
+\definecolor{friendlyblue}{RGB}{42,74,122}
+\definecolor{friendlybluebg}{RGB}{235,242,250}
+\definecolor{friendlygreen}{RGB}{35,105,82}
+\definecolor{friendlygreenbg}{RGB}{235,247,242}
+\definecolor{friendlygold}{RGB}{176,112,22}
+\definecolor{friendlygoldbg}{RGB}{253,246,232}
+\definecolor{friendlygraybg}{RGB}{246,247,249}
+
+% A small progress marker overlaid on the bottom-right corner. It is drawn in
+% the foreground so figures and full-page cards cannot cover it.
+\setbeamertemplate{footline}{}
+\AddToHook{shipout/foreground}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[
+      anchor=south east,
+      xshift=-0.9em,
+      yshift=0.45em,
+      text=friendlyblue,
+      font=\scriptsize,
+      fill=white,
+      fill opacity=0.86,
+      text opacity=1,
+      rounded corners=1pt,
+      inner xsep=2.5pt,
+      inner ysep=1.5pt
+    ] at (current page.south east)
+      {\insertframenumber\,/\,\inserttotalframenumber};
+  \end{tikzpicture}%
+}
+
+% First argument: original title. Second argument: message-oriented title.
+\newcommand{\friendlytitle}[2]{\iffriendly #2\else #1\fi}
+\newcommand{\friendlysubtitle}[1]{%
+  \iffriendly
+    \medskip
+    {\large\color{friendlyblue}#1\par}%
+  \fi
+}
+\newcommand{\keytakeaway}[1]{%
+  \iffriendly
+    \par\medskip
+    \begin{center}\large\color{friendlyblue}\textbf{#1}\end{center}%
+  \fi
+}
+\newcommand{\inwords}[1]{%
+  \iffriendly
+    \par\smallskip
+    \begin{beamercolorbox}[rounded=true,sep=0.55em,wd=\linewidth]{friendly in words}
+      \textbf{In words:} #1
+    \end{beamercolorbox}%
+  \fi
+}
+\setbeamercolor{friendly takeaway}{fg=friendlyblue,bg=friendlybluebg}
+\setbeamercolor{friendly in words}{fg=friendlygreen,bg=friendlygreenbg}
+\setbeamercolor{friendly card}{fg=black,bg=friendlygraybg}
+\setbeamercolor{friendly blue card}{fg=friendlyblue,bg=friendlybluebg}
+\setbeamercolor{friendly green card}{fg=friendlygreen,bg=friendlygreenbg}
+\setbeamercolor{friendly gold card}{fg=friendlygold,bg=friendlygoldbg}
+
+\newcommand{\conceptcard}[2]{%
+  \begin{beamercolorbox}[rounded=true,sep=0.8em,wd=\linewidth]{friendly card}
+    {\color{friendlyblue}\textbf{#1}}\par\medskip
+    #2
+  \end{beamercolorbox}%
+}
+\newcommand{\bluecard}[2]{%
+  \begin{beamercolorbox}[rounded=true,sep=0.8em,wd=\linewidth]{friendly blue card}
+    \textbf{#1}\par\medskip #2
+  \end{beamercolorbox}%
+}
+\newcommand{\greencard}[2]{%
+  \begin{beamercolorbox}[rounded=true,sep=0.8em,wd=\linewidth]{friendly green card}
+    \textbf{#1}\par\medskip #2
+  \end{beamercolorbox}%
+}
+\newcommand{\goldcard}[2]{%
+  \begin{beamercolorbox}[rounded=true,sep=0.8em,wd=\linewidth]{friendly gold card}
+    \textbf{#1}\par\medskip #2
+  \end{beamercolorbox}%
+}
+\newcommand{\flowarrow}{\quad{\color{friendlyblue}\Large$\longrightarrow$}\quad}
+\newcommand{\sayline}[1]{%
+  \par\medskip
+  \begin{beamercolorbox}[rounded=true,sep=0.7em,wd=\linewidth]{friendly blue card}
+    {\large\textbf{#1}}
+  \end{beamercolorbox}%
+}
+
+\newcommand{\querycard}[5]{%
+  \begin{beamercolorbox}[rounded=true,sep=0.7em,wd=\linewidth]{#1}
+    \begin{minipage}[t][0.43\textheight][t]{\dimexpr\linewidth-1.4em\relax}
+      \parbox[t][2.6em][t]{\linewidth}{\textbf{#2}}\par
+      \centering\large
+      #3\par\medskip
+      {\color{friendlyblue}$#4$}\par\medskip
+      #5
+    \end{minipage}
+  \end{beamercolorbox}}
+
+\title{Functional Newton Methods for Operator Learning}
+\subtitle{Learning conditional probabilities via conditional expectation operators}
+\author{Thiago R.\ Ramos \\[2pt] {\small joint with Alek Fröhlich, Daniel Perazzo, Massimiliano Pontil}}
+\institute{Federal University of São Carlos \quad|\quad CSML, Istituto Italiano di Tecnologia}
+\date{ICSDS 2026, Reliable Statistical Learning: Calibration, Coverage, and Uncertainty}
+\titlegraphic{\includegraphics[height=0.17\textheight]{figures/ufscar-logo.png}}
+
+\begin{document}
+
+\begin{frame}
+  \titlepage
+\end{frame}
+
+\begin{frame}{What: The Conditional Expectation Operator}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.27\textwidth}
+      \bluecard{INPUT}{\centering\Large $f:\mathcal Y\to\mathbb R$\par\smallskip
+      \small a function of $Y$}
+    \end{column}
+    \begin{column}{0.10\textwidth}
+      \centering{\color{friendlyblue}\Huge$\longrightarrow$}
+    \end{column}
+    \begin{column}{0.25\textwidth}
+      \goldcard{LEARNED OBJECT}{\centering\Huge $\mathcal E$\par\smallskip
+      \small one operator}
+    \end{column}
+    \begin{column}{0.10\textwidth}
+      \centering{\color{friendlyblue}\Huge$\longrightarrow$}
+    \end{column}
+    \begin{column}{0.27\textwidth}
+      \greencard{OUTPUT}{\centering\Large $(\mathcal Ef)(x)$\par\smallskip
+      \small a function of $X$}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  \[
+    \boxed{(\mathcal E f)(x)=\mathbb E\bigl[f(Y)\mid X=x\bigr]}
+  \]
+
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \conceptcard{What we do not know}{$P_{X,Y}$, the joint distribution}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \conceptcard{What we observe}{$\mathcal D_n=\{(X_i,Y_i)\}_{i=1}^n$}
+    \end{column}
+  \end{columns}
+
+  \sayline{Main question: How can we learn $\mathcal E$ from the sample?}
+\end{frame}
+
+\begin{frame}{Why: The Operator Gives Uncertainty Quantification}
+  \begin{center}
+    Knowing $\mathcal E$ means knowing the whole conditional law of $Y$ given $X=x$.
+  \end{center}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.315\textwidth}
+      \querycard{friendly blue card}{CONDITIONAL\\CDF}
+        {$f_t(y)=\mathbf1\{y\le t\}$}{\Downarrow}
+        {$(\mathcal Ef_t)(x)$\par\medskip
+         \normalsize\textbf{$=\mathbb P(Y\le t\mid X=x)$}\par
+         \small one query per threshold $t$}
+    \end{column}
+    \begin{column}{0.315\textwidth}
+      \querycard{friendly green card}{PREDICTION\\SETS}
+        {$\mathbb P(Y\le t\mid X=x)$}{\Downarrow}
+        {$\mathbb P(Y\in C(x)\mid x)=0.9$\par\medskip
+         \normalsize\textbf{intervals and HPD sets}\par
+         \small read from the conditional CDF}
+    \end{column}
+    \begin{column}{0.315\textwidth}
+      \querycard{friendly gold card}{MEAN AND\\VARIANCE}
+        {$f(y)=y,\ y^2$}{\Downarrow}
+        {$\mathbb E[Y\mid x]$, \ $\mathrm{Var}(Y\mid x)$\par\medskip
+         \normalsize\textbf{conditional moments}\par
+         \small and tail probabilities, $f=\mathbf1_A$}
+    \end{column}
+  \end{columns}
+
+  \sayline{One operator, every query: no refitting.}
+\end{frame}
+
+
+% \begin{frame}[plain]
+%   \vfill
+%   \centering
+%   {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Supervised Learning}\par
+%   \friendlysubtitle{First, let us learn one conditional expectation.}
+%   \vfill
+% \end{frame}
+% 
+% \begin{frame}{Supervised Learning}
+%   \begin{columns}[c,onlytextwidth]
+%     \begin{column}{0.29\textwidth}
+%       \bluecard{1. OBSERVE}{\centering
+%         \Large $(X_i,Y_i)$\par\medskip
+%         \small input--output pairs}
+%     \end{column}
+%     \begin{column}{0.06\textwidth}\centering\Large$\rightarrow$\end{column}
+%     \begin{column}{0.29\textwidth}
+%       \goldcard{2. LEARN}{\centering
+%         \Large $g:\mathcal X\to\mathcal Y$\par\medskip
+%         \small a prediction rule}
+%     \end{column}
+%     \begin{column}{0.06\textwidth}\centering\Large$\rightarrow$\end{column}
+%     \begin{column}{0.29\textwidth}
+%       \greencard{3. PREDICT}{\centering
+%         \Large $x\mapsto g(x)$\par\medskip
+%         \small an output close to $y$}
+%     \end{column}
+%   \end{columns}
+% 
+%   \bigskip
+%   \begin{center}
+%     The pairs are independent draws from an \alert{unknown} distribution:
+%     \[
+%       \mathcal D_n=\{(X_i,Y_i)\}_{i=1}^n,
+%       \qquad (X_i,Y_i)\overset{\mathrm{i.i.d.}}{\sim}P_{X,Y}.
+%     \]
+%   \end{center}
+% 
+%   \sayline{We use examples to learn a rule that predicts new outputs.}
+% \end{frame}
+% 
+% \begin{frame}{The Loss Defines ``Close''---and What We Learn}
+%   \begin{center}
+%     Risk is the average loss, and the best rule minimizes the conditional loss:
+%     \[
+%       R(g)=\mathbb E[\ell(Y,g(X))],
+%       \qquad
+%       g^\star(x)\in\operatorname*{argmin}_{a}\mathbb E[\ell(Y,a)\mid X=x].
+%     \]
+%   \end{center}
+% 
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.47\textwidth}
+%       \bluecard{Squared loss $\;(y-\widehat y)^2$}{
+%         \centering
+%         \Large $g^\star(x)=\mathbb E[Y\mid X=x]$\par\medskip
+%         \textbf{Target: conditional mean}}
+%     \end{column}
+%     \begin{column}{0.47\textwidth}
+%       \greencard{Absolute loss $\;|y-\widehat y|$}{
+%         \centering
+%         \Large $g^\star(x)\in\operatorname{Median}(Y\mid X=x)$\par\medskip
+%         \textbf{Target: conditional median}}
+%     \end{column}
+%   \end{columns}
+% 
+%   \sayline{Changing the loss changes the conditional quantity we learn.}
+% \end{frame}
+% 
+% \begin{frame}{How: Start from One Conditional Expectation}
+%   \begin{center}
+%     Before learning all of $\mathcal E$, take one query, $f(y)=y$: regression with the squared loss.
+%   \end{center}
+%
+%   \begin{columns}[c,onlytextwidth]
+%     \begin{column}{0.43\textwidth}
+%       \bluecard{OBJECTIVE}{
+%         \centering
+%         \[\min_g\;\mathbb E[(Y-g(X))^2]\]
+%         Find the function with the smallest average squared error.}
+%     \end{column}
+%     \begin{column}{0.10\textwidth}
+%       \centering{\color{friendlyblue}\Huge$\Longrightarrow$}
+%     \end{column}
+%     \begin{column}{0.43\textwidth}
+%       \greencard{POPULATION SOLUTION}{
+%         \centering
+%         \[g^\star(x)=\mathbb E[Y\mid X=x]\]
+%         The best predictor is the conditional mean.}
+%     \end{column}
+%   \end{columns}
+%
+%   \bigskip
+%   \begin{center}
+%     Many models approximate $g^\star$ from data: linear regression, decision trees,
+%     random forests, kernel methods, neural networks, \ldots
+%   \end{center}
+%
+%   \sayline{Today we focus on one of them: gradient boosting.}
+% \end{frame}
+%
+% \begin{frame}[plain]
+%   \vfill
+%   \centering
+%   {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Gradient Boosting}\par
+%   \friendlysubtitle{Next, we move from parameters to functions.}
+%   \vfill
+% \end{frame}
+%
+% \begin{frame}{The Negative Gradient Is a Conditional Residual}
+%   \conceptcard{DIFFERENTIATE, THEN CONDITION ON $X$}{
+%     \[
+%       D\mathcal R(g)[h]
+%       =2\mathbb E[(g(X)-Y)h(X)]
+%       =\left\langle 2\mathbb E[g(X)-Y\mid X],\,h\right\rangle_{\mathcal H}
+%     \]}
+%
+%   \smallskip
+%   \begin{center}{\color{friendlyblue}\Large$\Downarrow$}\end{center}
+%
+%   \greencard{DESCENT DIRECTION}{
+%     \centering\Large
+%     $-\nabla\mathcal R(g)(x)\propto
+%     \mathbb E[Y-g(X)\mid X=x]$\par\medskip
+%     \small expected residual at input $x$}
+%
+%   \medskip
+%   \[
+%     g_{t+1}(x)=g_t(x)+2\eta\,\mathbb E[Y-g_t(X)\mid X=x].
+%   \]
+% \end{frame}
+%
+% \begin{frame}{One Boosting Iteration Is an Ordinary Regression}
+%   \begin{columns}[c,onlytextwidth]
+%     \begin{column}{0.29\textwidth}
+%       \bluecard{1. RESIDUALS}{
+%         \centering\Large $r_i^{(t)}=Y_i-g_t(X_i)$\par\medskip
+%         \small compute what the model misses}
+%     \end{column}
+%     \begin{column}{0.05\textwidth}\centering\Large$\rightarrow$\end{column}
+%     \begin{column}{0.31\textwidth}
+%       \goldcard{2. FIT A TREE}{
+%         \centering\Large $(X_i,r_i^{(t)})$\par\medskip
+%         \small estimate the conditional residual}
+%     \end{column}
+%     \begin{column}{0.05\textwidth}\centering\Large$\rightarrow$\end{column}
+%     \begin{column}{0.29\textwidth}
+%       \greencard{3. UPDATE}{
+%         \centering\Large $g_{t+1}=g_t+\eta h_t$\par\medskip
+%         \small add the fitted correction}
+%     \end{column}
+%   \end{columns}
+%
+%   \medskip
+%   \begin{center}
+%     $h_t(x)$ approximates
+%     \quad$\mathbb E[Y-g_t(X)\mid X=x]$.
+%     \qquad Repeating $M$ times:
+%     \quad$\boxed{g_M=g_0+\eta\sum_{t=0}^{M-1}h_t}$
+%   \end{center}
+%
+%   \sayline{A sum of small trees, each fitted to the residuals: this is gradient boosting.}
+% \end{frame}
+%
+% \begin{frame}[plain]
+%   \vfill
+%   \centering
+%   {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Operator Learning}\par
+%   \friendlysubtitle{Now, we learn all conditional expectations at once.}
+%   \vfill
+% \end{frame}
+%
+% \begin{frame}{From One Conditional Expectation to All of Them}
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.47\textwidth}
+%       \conceptcard{ORDINARY REGRESSION}{
+%         \centering
+%         \textbf{Fix one input function}\par\medskip
+%         \Large $f(y)=y$\par\medskip
+%         {\color{friendlyblue}$\Downarrow$}\par\medskip
+%         \Large $\mathbb E[Y\mid X=x]$\par\medskip
+%         \small learns one conditional query}
+%     \end{column}
+%     \begin{column}{0.47\textwidth}
+%       \bluecard{OPERATOR LEARNING}{
+%         \centering
+%         \textbf{Allow every admissible $f$}\par\medskip
+%         \Large $f\in L^2(P_Y)$\par\medskip
+%         $\Downarrow$\par\medskip
+%         \Large $\mathbb E[f(Y)\mid X=x]$\par\medskip
+%         \small learns a reusable map}
+%     \end{column}
+%   \end{columns}
+%
+%   \sayline{$\mathcal E:L^2(P_Y)\to L^2(P_X)$ maps $f$ to the function $x\mapsto\mathbb E[f(Y)\mid X=x]$.}
+% \end{frame}
+
+\begin{frame}{How: Learn the SVD of $\mathcal E$}
+  \vspace{-0.8em}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \conceptcard{MATRIX $A\in\mathbb R^{m\times n}$}{
+        \centering
+        \[
+          A=\sum_{j}\sigma_j\,u_j v_j^\top,
+          \qquad
+          Av=\sum_{j}\sigma_j\,\langle v,v_j\rangle\,u_j
+        \]
+        \small $\{u_j\}$, $\{v_j\}$ orthonormal vectors in $\mathbb R^m$, $\mathbb R^n$}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \bluecard{OPERATOR $\mathcal E:L^2(P_Y)\to L^2(P_X)$}{
+        \centering
+        \[
+          \mathcal E=\sum_{j\ge0}\sigma_j\,\phi_j^\star\otimes\psi_j^\star,
+          \qquad
+          \mathcal Ef=\sum_{j\ge0}\sigma_j\,\langle f,\psi_j^\star\rangle\,\phi_j^\star
+        \]
+        \small $\{\phi_j^\star\}$, $\{\psi_j^\star\}$ orthonormal functions of $x$ and of $y$}
+    \end{column}
+  \end{columns}
+
+  \begin{center}
+    If $\mathcal E$ is compact, it has an SVD, as a matrix does; $\sigma_0=1$ and $\phi_0^\star=\psi_0^\star=1$.
+  \end{center}
+
+  \greencard{TRUNCATION}{
+    \centering
+    $\mathcal E_k=\sum_{j=0}^{k}\sigma_j\,\phi_j^\star\otimes\psi_j^\star$:
+    \ the best rank-$k$ approximation, as for matrices.}
+
+  \sayline{To learn $\mathcal E$, learn its leading singular values and functions.}
+\end{frame}
+
+\begin{frame}{The Density Ratio $\kappa$ Defines the Operator}
+  \vspace{-0.4em}
+  {\centering $\mathcal E$ has a simpler representation through a kernel: it is an integral operator.\par}
+
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.30\textwidth}
+      \bluecard{DENSITY RATIO}{
+        \centering
+        \[\kappa(x,y)=\frac{p_{X,Y}(x,y)}{p_X(x)p_Y(y)}\]
+        \small joint law vs.\ independence}
+    \end{column}
+    \begin{column}{0.05\textwidth}\centering\Large$\Longrightarrow$\end{column}
+    \begin{column}{0.62\textwidth}
+      \greencard{THE OPERATOR FROM $\kappa$ AND $f$}{
+        \footnotesize
+        \begin{align*}
+          (\mathcal Ef)(x)
+          &=\int f(y)\,p_{Y\mid X}(y\mid x)\,dy
+           =\int f(y)\frac{p_{X,Y}(x,y)}{p_X(x)p_Y(y)}\,p_Y(y)\,dy\\
+          &=\boxed{\int f(y)\,\kappa(x,y)\,dP_Y(y)}
+        \end{align*}}
+    \end{column}
+  \end{columns}
+
+  \smallskip
+  \goldcard{SPECTRAL EXPANSION OF $\kappa$ \;(if $\kappa\in L^2(P_X\otimes P_Y)$)}{
+    \centering
+    $
+      \kappa(x,y)=1+\sum_{j\ge1}\sigma_j\,\phi_j^\star(x)\,\psi_j^\star(y),
+      \qquad \sigma_1\ge\sigma_2\ge\cdots\ge0,$
+    \quad
+    {\small $\{\phi_j^\star\}$, $\{\psi_j^\star\}$ orthonormal}}
+
+  \sayline{Learning $\kappa$ is enough to learn $\mathcal E$.}
+\end{frame}
+%
+% \begin{frame}{What Can We Recover with the Operator?}
+%   \begin{center}
+%     The operator is fixed; \alert{choosing $f$ chooses the question}.
+%   \end{center}
+%
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.315\textwidth}
+%       \querycard{friendly blue card}{CONDITIONAL\\STATISTICS}
+%         {$f(y)=y$}{\Downarrow}
+%         {$\mathbb E[Y\mid X=x]$\par\medskip
+%          \normalsize\textbf{e.g. regression}\par
+%          \small other $f$ give other statistics}
+%     \end{column}
+%     \begin{column}{0.315\textwidth}
+%       \querycard{friendly green card}{UNCERTAINTY\\QUANTIFICATION}
+%         {$f_t(y)=\mathbf1\{y\le t\}$}{\Downarrow}
+%         {$\mathbb P(Y\le t\mid X=x)$\par\medskip
+%          \normalsize\textbf{conditional CDF}\par
+%          \small one query per threshold $t$}
+%     \end{column}
+%     \begin{column}{0.315\textwidth}
+%       \querycard{friendly gold card}{INDEPENDENCE\\\phantom{X}}
+%         {$X\perp Y$}{\Updownarrow}
+%         {$\kappa(x,y)=1$\par\medskip
+%          \normalsize\textbf{$\sigma_j=0$ for all $j\ge1$}\par
+%          \small spectrum measures dependence}
+%     \end{column}
+%   \end{columns}
+%
+%   \sayline{One learned operator answers many conditional questions.}
+% \end{frame}
+%
+% \begin{frame}[plain]
+%   \vfill
+%   \centering
+%   {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont How to Learn $\kappa$?}\par
+%   \friendlysubtitle{We now turn the operator into a learnable low-rank model.}
+%   \vfill
+% \end{frame}
+
+\begin{frame}{A Low-Rank Model Makes $\kappa$ Learnable}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.30\textwidth}
+      \bluecard{KNOWN BASELINE}{
+        \centering\Huge $1$\par\medskip
+        \small independence component\par
+        $\sigma_0=1$}
+    \end{column}
+    \begin{column}{0.08\textwidth}\centering\Huge$+$\end{column}
+    \begin{column}{0.58\textwidth}
+      \goldcard{LEARNED LOW-RANK CORRECTION}{
+        \centering\Large
+        \[\sum_{j=1}^k\sigma_j\phi_j^\star(x)\psi_j^\star(y)\]
+        \small keep only $k$ nonconstant components}
+    \end{column}
+  \end{columns}
+
+  \vspace{-0.3em}
+  Absorb $\sqrt{\sigma_j}$ and stack the functions into two feature vectors:
+  \small
+  \[
+    \phi(x)=
+    \begin{pmatrix}\sqrt{\sigma_1}\phi_1^\star(x)\\[-0.2em]\vdots\\[-0.2em]
+    \sqrt{\sigma_k}\phi_k^\star(x)\end{pmatrix},
+    \qquad
+    \psi(y)=
+    \begin{pmatrix}\sqrt{\sigma_1}\psi_1^\star(y)\\[-0.2em]\vdots\\[-0.2em]
+    \sqrt{\sigma_k}\psi_k^\star(y)\end{pmatrix}.
+  \]
+
+  \vspace{-1.0em}
+  \sayline{The model to learn is simply $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$.}
+\end{frame}
+
+\begin{frame}{Learn the Features by Matching the True Kernel}
+  \begin{center}
+    Compare the unknown $\kappa$ with the low-rank model
+    $\kappa_{\phi,\psi}(x,y)=1+\phi(x)^\top\psi(y)$
+    in squared $L^2(P_X\otimes P_Y)$ distance:
+  \end{center}
+
+  \[
+    \mathcal L(\phi,\psi)
+    =\|\kappa-\kappa_{\phi,\psi}\|^2
+    =\underbrace{\mathbb E[\kappa^2]}_{\text{constant}}
+    -2\underbrace{\mathbb E[\kappa\,\kappa_{\phi,\psi}]}_{\text{cross term}}
+    +\underbrace{\mathbb E[\kappa_{\phi,\psi}^2]}_{\text{model term}}.
+  \]
+
+  \medskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.30\textwidth}
+      \conceptcard{CONSTANT}{
+        Does not depend on $\phi,\psi$.\par\medskip
+        \centering\alert{Drop it.}}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \goldcard{CROSS TERM}{
+        Contains unknown $\kappa$.}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \bluecard{MODEL TERM}{
+        Depends only on our model.}
+    \end{column}
+  \end{columns}
+
+  \sayline{Only the cross term looks problematic, and the density-ratio identity fixes it.}
+\end{frame}
+
+\begin{frame}{The Density-Ratio Identity Removes the Unknown $\kappa$}
+  \bluecard{WHY THE IDENTITY HOLDS}{
+    \begin{align*}
+      \mathbb E_{P_X\otimes P_Y}[\kappa(X,Y)\,\kappa_{\phi,\psi}(X,Y)]
+      &=\int \kappa_{\phi,\psi}(x,y)\,\kappa(x,y)p_X(x)p_Y(y)\,dx\,dy\\
+      &=\int \kappa_{\phi,\psi}(x,y)\,p_{X,Y}(x,y)\,dx\,dy\\
+      &=\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}(X,Y)].
+    \end{align*}}
+
+  \vspace{-0.3em}
+  The cross term no longer contains the unknown $\kappa$, and the objective becomes
+  \medskip
+  \begin{center}
+    \Large
+    $\boxed{
+    L(\phi,\psi)
+    =\mathbb E_{P_X\otimes P_Y}[\kappa_{\phi,\psi}^2]
+    -2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]}$
+  \end{center}
+
+
+\end{frame}
+
+\begin{frame}{We Want to Minimize the Loss}
+  \begin{beamercolorbox}[rounded=true,sep=0.6em,wd=\linewidth,center]{friendly blue card}
+    \textbf{Our goal:}\quad
+    \large$\displaystyle\min_{\phi,\psi}\;L(\phi,\psi)=\mathbb E_{P_X\otimes P_Y}[\kappa_{\phi,\psi}^2]-2\,\mathbb E_{P_{X,Y}}[\kappa_{\phi,\psi}]$
+  \end{beamercolorbox}
+
+  \begin{center}
+    If the variable were a \alert{vector} $\theta\in\mathbb R^p$,
+    to minimize $f(\theta)$ we would use \textbf{gradient descent}:
+    \[
+      \boxed{\theta_{t+1}=\theta_t-\eta\nabla f(\theta_t)}
+    \]
+  \end{center}
+
+  \vspace{-0.6em}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \conceptcard{CURRENT POINT}{\centering\LARGE $\theta_t$}
+    \end{column}
+    \begin{column}{0.05\textwidth}\centering\LARGE$+$\end{column}
+    \begin{column}{0.31\textwidth}
+      \goldcard{CORRECTION}{\centering\LARGE $-\eta\nabla f(\theta_t)$}
+    \end{column}
+    \begin{column}{0.05\textwidth}\centering\LARGE$=$\end{column}
+    \begin{column}{0.24\textwidth}
+      \greencard{NEXT POINT}{\centering\LARGE $\theta_{t+1}$}
+    \end{column}
+  \end{columns}
+
+  \sayline{The gradient points uphill, so each step moves in the opposite direction.}
+\end{frame}
+
+\begin{frame}{Gradient Descent on a Quadratic Landscape}
+  \begin{center}
+    \includegraphics[width=0.95\textwidth]{figures/gradient_descent_paraboloid.png}
+  \end{center}
+\end{frame}
+
+\begin{frame}{Now the Same Idea with Functions}
+  \[
+    \underbrace{\theta_{t+1}=\theta_t-\eta\nabla f(\theta_t)}_{\text{vectors}}
+    \qquad{\color{friendlyblue}\Longrightarrow}\qquad
+    \underbrace{\boxed{\phi_{t+1}=\phi_t-\eta\nabla_\phi L(\phi_t,\psi)}}_{\text{functions, $\psi$ fixed}}
+  \]
+
+  \medskip
+  \begin{center}What do we need to define in function space?\end{center}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \bluecard{1. SEARCH SPACE}{
+        \centering\Large $\mathcal H=L^2(P_X)^k$\par\medskip
+        \small functions with $\mathbb E\|\phi(X)\|^2<\infty$}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \goldcard{2. GEOMETRY}{
+        \centering\large $\langle \phi,h\rangle_{\mathcal H}=\mathbb E[\phi(X)^\top h(X)]$\par\medskip
+        \small inner product of two functions}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \greencard{3. GRADIENT}{
+        \centering\Large $\nabla_\phi L$\par\medskip
+        \small which direction is uphill?}
+    \end{column}
+  \end{columns}
+
+  \sayline{The variable is now a function and the objective is the loss $L$.}
+\end{frame}
+
+\begin{frame}{A Functional Derivative Asks: ``What If We Perturb $\phi$?''}
+  \begin{center}
+    \Large $\phi$
+    \quad{\color{friendlyblue}$\longrightarrow$}\quad
+    $\phi+\varepsilon h$
+    \qquad{\small perturb $\phi$ in direction $h$}
+  \end{center}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \conceptcard{Directional change}{
+        \[
+          DL(\phi)[h]
+          =\lim_{\varepsilon\to0}
+          \frac{L(\phi+\varepsilon h,\psi)-L(\phi,\psi)}{\varepsilon}
+        \]
+        This is a number for each direction $h$.}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \bluecard{Functional gradient}{
+        \[
+          DL(\phi)[h]
+          =\langle h,\nabla_\phi L\rangle_{\mathcal H}
+        \]
+        Riesz represents all directional changes by one gradient function.}
+    \end{column}
+  \end{columns}
+
+  \sayline{It is the usual derivative idea, but the variable is a function.}
+\end{frame}
+
+\begin{frame}{Now We Minimize the Loss with Functional Gradient Descent}
+  \begin{center}
+    We apply \alert{gradient descent} in function space to the loss $L(\phi,\psi)$.
+  \end{center}
+
+  \goldcard{THE SAME UPDATE, FOR $\phi$ WITH $\psi$ FIXED}{
+    \centering\large
+    $\displaystyle
+      \phi^{(t+1)}=\phi^{(t)}-\eta_\phi\nabla_\phi L(\phi^{(t)},\psi)$}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \bluecard{FUNCTIONAL GRADIENT}{
+        \centering
+        \[
+          \nabla_\phi L(x)
+          =2\Sigma_\psi\phi(x)-2m_\psi(x)
+        \]
+        \small a function of $x$}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      \greencard{TERMS IN THE GRADIENT}{
+        \small
+        \[
+          \Sigma_\psi=\mathbb E[\psi(Y)\psi(Y)^\top]
+        \]
+        \[
+          m_\psi(x)=\mathbb E[\psi(Y)-\mathbb E\psi(Y)\mid X=x]
+        \]}
+    \end{column}
+  \end{columns}
+
+  \sayline{The update for $\psi$ is identical after exchanging $X$ and $Y$.}
+\end{frame}
+
+\begin{frame}{Improving the Gradient Step with Second-Order Information}
+  \begin{center}
+    We can \alert{improve the gradient step} using second-order information.\par\smallskip
+    With $\psi$ fixed, the loss is exactly quadratic in $\phi$, with Hessian
+    \quad$\nabla^2_{\phi\phi}L=2\Sigma_\psi$.
+  \end{center}
+
+  \conceptcard{GRADIENT STEP}{
+    \centering\large
+    $\displaystyle
+      \phi^{(t+1)}=\phi^{(t)}-\eta_\phi\nabla_\phi L$
+    \par\smallskip
+    \small the gradient gives the direction}
+
+  \vspace{-0.2em}
+  \begin{center}{\color{friendlyblue}\Large$\Downarrow$}\quad
+    {\small rescale the direction using the curvature}\end{center}
+  \vspace{-0.6em}
+
+  \greencard{GRADIENT STEP WITH SECOND-ORDER INFORMATION}{
+    \centering\large
+    $\displaystyle
+      \phi^{(t+1)}
+      =(1-\eta_\phi)\phi^{(t)}+\eta_\phi\Sigma_\psi^{-1}m_\psi$
+    \par\smallskip
+    \small a simple closed form, because the loss is quadratic}
+\end{frame}
+
+\begin{frame}{Alternate the Two Functional Newton Updates}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \bluecard{1. FIX $\phi^{(t)}$, UPDATE $\psi$}{
+        Fix $\phi^{(t)}$.\par\medskip
+        Take one relaxed Newton step:\par\medskip
+        \[
+          \psi^{(t+1)}=(1-\eta_\psi)\psi^{(t)}
+          +\eta_\psi\Sigma_{\phi,t}^{-1}m_{\phi,t}.
+        \]}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \greencard{2. FIX $\psi^{(t+1)}$, UPDATE $\phi$}{
+        Fix the new $\psi^{(t+1)}$.\par\medskip
+        Take the symmetric Newton step:\par\medskip
+        \[
+          \phi^{(t+1)}=(1-\eta_\phi)\phi^{(t)}
+          +\eta_\phi\Sigma_{\psi,t+1}^{-1}m_{\psi,t+1}.
+        \]}
+    \end{column}
+  \end{columns}
+
+  \sayline{We update one block at a time; the next slide shows how the unknown terms are estimated.}
+\end{frame}
+
+\begin{frame}{Population Quantities Become Familiar Data Operations}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \bluecard{EXPECTATIONS $\rightarrow$ AVERAGES}{
+        \[
+          \mathbb E[\psi(Y)]
+          \quad\longrightarrow\quad
+          \overline\psi=\frac1n\sum_i\psi(Y_i)
+        \]
+        \[
+          \Sigma_\psi
+          \quad\longrightarrow\quad
+          \widehat\Sigma_\psi=\frac1n\sum_i\psi(Y_i)\psi(Y_i)^\top
+        \]}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \greencard{CONDITIONAL EXPECTATIONS $\rightarrow$ REGRESSIONS}{
+        Recall the population target:
+        \[
+          m_\psi(x)=\mathbb E[\psi(Y)-\mathbb E\psi(Y)\mid X=x].
+        \]
+        Estimate it with the derived training pairs
+        \[
+          \bigl(X_i,\;\psi(Y_i)-\overline\psi\bigr).
+        \]
+        Reverse $X$ and $Y$ to estimate $m_\phi(y)$.}
+    \end{column}
+  \end{columns}
+
+  \smallskip
+  \begin{center}
+    Flexible regressors such as decision trees can be used in both steps.
+  \end{center}
+
+  \sayline{Every abstract population object has a direct empirical counterpart.}
+\end{frame}
+
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Applications}\par
+  \friendlysubtitle{Finally, let us see what the learned operator can do.}
+  \vfill
+\end{frame}
+
+\begin{frame}{Quick example: a known rank-3 kernel}
+  \begin{itemize}
+    \item $X,Y\sim\mathrm{Unif}[-1,1]$, \
+          $\kappa(x,y) = 1+\sum_{j=1}^3\sigma_j\,e_j(x)\,e_j(y)$, \
+          $e_j\in\{\sqrt2\sin\pi t,\ \sqrt2\cos\pi t,\ \sqrt2\sin 2\pi t\}$.
+    \item FSNM, rank $3$, trees, $10{,}000$ pairs: \
+          $\hat\sigma=(0.169,\,0.139,\,0.112)$ vs.\ $\sigma=(0.180,\,0.160,\,0.120)$.
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.85\textwidth]{figures/00_rank3_close_spectrum.pdf}
+
+  {\small Left to right: true $\kappa$, FSNM estimate $\kh$, and the error $\kh-\kappa$.}
+\end{frame}
+
+
+\begin{frame}[plain]
+  \vfill
+  \centering
+  {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Uncertainty Quantification}\par
+  \friendlysubtitle{The conditional CDF is one query of the learned operator.}
+  \vfill
+\end{frame}
+
+\begin{frame}{From the fitted kernel to prediction sets}
+  \begin{itemize}
+    \item Run FSNM on a training sample $(X_i,Y_i)_{i=1}^n$ to get $\kh = 1+\hat\phi^\top\hat\psi$.
+    \item Conditional CDF: apply $\hat{\E}$ to the indicators $g=\1[\,\cdot\le t]$:
+          \[
+            \begin{aligned}
+              F_x(t)=\E\big[\1[Y\le t]\mid X=x\big]
+              &=\E_{Y\sim P_Y}\big[\1[Y\le t]\,\kappa(x,Y)\big]\\
+              &\approx\frac1n\sum_{i=1}^n \1[Y_i\le t]\,\kh(x,Y_i)=:\Fh_x(t).
+            \end{aligned}
+          \]
+    \item Sets at level $90\%$, read from $\Fh_x$:
+      \begin{itemize}
+        \item central interval: $\big[\Fh_x^{-1}(0.05),\,\Fh_x^{-1}(0.95)\big]$;
+        \item HPD (highest predictive density) set: $\{y:\hat f_x(y)\ge t_x\}$, with $t_x$ the largest level such that the set has
+              mass $\ge 90\%$ under $\Fh_x$; $\hat f_x$ is the density of $\Fh_x$ on a grid of bins.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Synthetic example: bimodal}
+  \begin{itemize}
+    \item $X\sim\mathrm{Unif}[-1,1]^5$; given $X=x$, $Y$ is a mixture of two Gaussians:
+          \[
+            Y\mid X=x \sim w(x)\,\mathcal N\big(1.5+0.5x_2,\,0.3^2\big)
+            + \big(1-w(x)\big)\,\mathcal N\big({-1.5}+0.5\sin(\pi x_1),\,0.3^2\big),
+          \]
+          with $w(x)=1/\big(1+e^{-3(x_1+x_2)}\big)$; $x_3,x_4,x_5$ do not matter.
+    \item The conditional law is bimodal, and the weight and location of the modes change with $x$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: bimodal, true vs estimated}
+  \centering
+  \includegraphics[height=0.66\textheight]{figures/density_5d.pdf}
+  \begin{itemize}
+    \item Left: weight of the upper mode over $(x_1,x_2)$; right: true (grey) vs FSNM (blue) density
+          of $Y\mid x$ at the points A--D, with their $90\%$ HPD sets (bars).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: bimodal, results}
+  \centering
+  \input{tables/fsnm_bimodal5d.tex}
+  \begin{itemize}
+    \item $90\%$ sets read directly from $\Fh_x$, on test data (5 seeds); cond.\ err.\ $=\E_X\big|\Prob(Y\in\Ch(X)\mid X)-0.9\big|$,
+          exact since the law is known.
+    \item Both cover at least $90\%$; the HPD set is half the size of the central interval, with lower cond.\ err.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{One fit, many queries}
+  \begin{itemize}
+    \item Same $\kh$, different $g$, no refitting: \
+          $\hat\E(g)(x)=\frac1n\sum_{i=1}^n g(Y_i)\,\kh(x,Y_i)$.
+  \end{itemize}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/queries.pdf}
+  \begin{itemize}
+    \item Bimodal example with one covariate: true (black) vs FSNM (blue) mean, standard deviation
+          and $\Prob(Y>1\mid x)$, as functions of $x$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{The other direction: $X\mid Y$ from the same fit}
+  \begin{itemize}
+    \item $\kappa(x,y)$ treats $x$ and $y$ alike, so it also gives the adjoint operator, with no refitting:
+          \[ \E[f(X)\mid Y=y]\approx\frac1n\sum_{i=1}^n f(X_i)\,\kh(X_i,y). \]
+    \item Note that $X\in\R^p$ is multidimensional: $f$ can be any function of all the covariates.
+    \item $f=\1[X_j\le t]$: conditional CDF of a covariate given the response, hence intervals and HPD sets.
+    \item Uses:
+      \begin{itemize}
+        \item inverse problems: which $x$ are compatible with an observed $y$?
+        \item simulation-based inference: with $X=\theta\sim$ prior and $Y=$ simulated data,
+              \ $p(\theta\mid y)=\kappa(\theta,y)\,p(\theta)$.
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: bimodal, $X\mid Y$}
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/reverse_bimodal5d.pdf}
+  \begin{itemize}
+    \item $\E[x_j\mid Y=y]$ as a function of $y$, true (black) vs FSNM (blue), for $x_1$, $x_2$ and the noise $x_3$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Independence: $\kappa\approx1$}
+  \begin{itemize}
+    \item Note that $X\perp Y$ \ $\iff$ \ $p(x,y)=p(x)\,p(y)$ \ $\iff$ \ $\kappa\equiv1$.
+    \item For one covariate $X_j$, average $\kappa=p(y\mid x)/p(y)$ over the others, $x_{-j}$:
+          \[
+            \begin{aligned}
+              \E\big[\kappa(X,y)\mid X_j=t\big]
+              &=\frac{1}{p(y)}\int p(y\mid t,x_{-j})\,p(x_{-j}\mid t)\,dx_{-j}
+              =\frac{p(y\mid X_j=t)}{p(y)}.
+            \end{aligned}
+          \]
+    \item So $Y\perp X_j$ \ $\iff$ \ $\E\big[\kappa(X,y)\mid X_j=t\big]=1$: testable with the same fit $\kh$.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: bimodal, independence}
+  \centering
+  \includegraphics[height=0.59\textheight]{figures/independence_bimodal5d.pdf}
+  \begin{itemize}
+    \item $\E[\kappa(X,y)\mid X_j=t]$ for $x_1$ (enters the law) and $x_3$ (noise), true (top) vs FSNM (bottom); white $=1$.
+    \item Mean distance to $1$: $0.55$ for $x_1$, $0.53$ for $x_2$, at most $0.05$ for the noise $x_3,x_4,x_5$.
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Synthetic example: ring}
+  \begin{itemize}
+    \item $X\sim\mathrm{Unif}[-1,1]$; given $X=x$, $Y$ sits on one of the two arcs of a noisy circle:
+          \[
+            Y\mid X=x \sim \tfrac12\,\mathcal N\big(r(x),\,0.12^2\big)+\tfrac12\,\mathcal N\big({-r(x)},\,0.12^2\big),
+            \qquad r(x)=1.2\sqrt{1-x^2}.
+          \]
+    \item The middle of the ring is empty: a central interval must cover it, an HPD set need not.
+    \item FSNM trained on $5000$ pairs; both $90\%$ sets read from the same fit.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: ring, true vs estimated}
+  \centering
+  \includegraphics[width=0.83\textwidth]{figures/ring.pdf}
+  \begin{itemize}
+    \item Left to right: true $p(y\mid x)$, FSNM $\hat p(y\mid x)$, and FSNM's $90\%$ HPD set (blue) and central interval (orange).
+    \item Similar coverage ($0.93$ vs $0.94$); the HPD set is less than half the size.
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: ring, $X\mid Y$}
+  \centering
+  \includegraphics[width=0.92\textwidth]{figures/ring_reverse.pdf}
+  \begin{itemize}
+    \item Left to right: true $p(x\mid y)$, FSNM $\hat p(x\mid y)$, and FSNM's $90\%$ HPD set of $X\mid y$
+          (blue).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{Synthetic example: ring, many queries}
+  \centering
+  \includegraphics[width=\textwidth]{figures/queries_ring.pdf}
+  \begin{itemize}
+    \item Same fit, true (black) vs FSNM (blue): $\E[Y\mid x]=0$ for every $x$, $\E[|Y|\mid x]$ (the radius)
+          and $\Prob(|Y|<0.3\mid x)$ (the empty middle).
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}{Summary}
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.31\textwidth}
+      \bluecard{1. OPERATOR VIEW}{
+        \centering
+        Learn the map
+        \[
+          f\longmapsto\mathbb E[f(Y)\mid X=\cdot]
+        \]
+        instead of one regression target.}
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \goldcard{2. LOW-RANK MODEL}{
+        \centering
+        Represent the density ratio as
+        \[
+          \kappa(x,y)\approx1+\phi(x)^\top\psi(y).
+        \]
+        }
+    \end{column}
+    \begin{column}{0.31\textwidth}
+      \greencard{3. FUNCTIONAL NEWTON}{
+        \centering
+        Learn $\phi$ and $\psi$ with alternating Newton steps built from ordinary regressions.}
+    \end{column}
+  \end{columns}
+
+  \bigskip
+  \begin{itemize}
+    \item The same $\kh$ gives $Y\mid X$ and $X\mid Y$: conditional CDFs, hence intervals and HPD sets,
+          other conditional statistics, and independence checks, with no refitting.
+    \item The paper has more experiments and comparisons with other methods.
+  \end{itemize}
+\end{frame}
+
+
+\begin{frame}[plain]
+  \centering
+  \vfill
+  {\usebeamerfont{title}\color{structure.fg}\fontsize{30}{36}\selectfont
+    Thank you!}
+
+  \medskip
+  {\large Questions?}
+
+  \bigskip
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.48\textwidth}
+      \centering
+      \qrcode[height=0.25\textheight]{https://arxiv.org/abs/2609.35598}
+
+      \medskip
+      {\small\textbf{Read the paper}}
+
+      \smallskip
+      {\scriptsize
+        \href{https://arxiv.org/abs/2609.35598}
+        {\texttt{arxiv.org/abs/2609.35598}}}
+
+      \medskip
+      \includegraphics[height=0.08\textheight]{figures/arxiv-logo.png}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \centering
+      \qrcode[height=0.25\textheight]{https://www.pipges.ufscar.br/pt-br}
+
+      \medskip
+      {\small\textbf{Interested in working with us?}}
+
+      \smallskip
+      {\scriptsize
+        \href{https://www.pipges.ufscar.br/pt-br}
+        {\texttt{pipges.ufscar.br}}}
+
+      \medskip
+      \includegraphics[height=0.07\textheight]{figures/pipges-logo.png}
+    \end{column}
+  \end{columns}
+  \vfill
+\end{frame}
+
+\end{document}
