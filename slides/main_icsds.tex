@@ -764,6 +764,47 @@
   \sayline{The update for $\psi$ is identical after exchanging $X$ and $Y$.}
 \end{frame}
 
+\begin{frame}{Population Quantities Become Familiar Data Operations}
+  \vspace{-0.5em}
+  \begin{center}
+    Recall the update:\quad
+    $\phi^{(t+1)}=\phi^{(t)}-\eta_\phi\bigl(2\Sigma_\psi\phi^{(t)}-2m_\psi\bigr)$.
+  \end{center}
+  \vspace{-0.3em}
+
+  \begin{columns}[T,onlytextwidth]
+    \begin{column}{0.47\textwidth}
+      \bluecard{EXPECTATIONS $\rightarrow$ AVERAGES}{
+        \[
+          \mathbb E[\psi(Y)]
+          \quad\longrightarrow\quad
+          \overline\psi=\frac1n\sum_i\psi(Y_i)
+        \]
+        \[
+          \Sigma_\psi
+          \quad\longrightarrow\quad
+          \widehat\Sigma_\psi=\frac1n\sum_i\psi(Y_i)\psi(Y_i)^\top
+        \]}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      \greencard{CONDITIONAL EXPECTATIONS $\rightarrow$ REGRESSIONS}{
+        Recall the population target:
+        \[
+          m_\psi(x)=\mathbb E[\psi(Y)-\mathbb E\psi(Y)\mid X=x].
+        \]
+        Estimate it with the derived training pairs
+        \[
+          \bigl(X_i,\;\psi(Y_i)-\overline\psi\bigr).
+        \]
+        Reverse $X$ and $Y$ to estimate $m_\phi(y)$.}
+    \end{column}
+  \end{columns}
+
+  {\centering Flexible regressors such as decision trees can be used in both steps.\par}
+
+  \sayline{Every abstract population object has a direct empirical counterpart.}
+\end{frame}
+
 \begin{frame}{Improving the Gradient Step with Second-Order Information}
   \begin{center}
     We can \alert{improve the gradient step} using second-order information.\par\smallskip
@@ -800,7 +841,7 @@
         Take one relaxed Newton step:\par\medskip
         \[
           \psi^{(t+1)}=(1-\eta_\psi)\psi^{(t)}
-          +\eta_\psi\Sigma_{\phi,t}^{-1}m_{\phi,t}.
+          +\eta_\psi\widehat\Sigma_{\phi,t}^{-1}\widehat m_{\phi,t}.
         \]}
     \end{column}
     \begin{column}{0.47\textwidth}
@@ -809,54 +850,15 @@
         Take the symmetric Newton step:\par\medskip
         \[
           \phi^{(t+1)}=(1-\eta_\phi)\phi^{(t)}
-          +\eta_\phi\Sigma_{\psi,t+1}^{-1}m_{\psi,t+1}.
+          +\eta_\phi\widehat\Sigma_{\psi,t+1}^{-1}\widehat m_{\psi,t+1}.
         \]}
     \end{column}
   \end{columns}
 
-  \sayline{We update one block at a time; the next slide shows how the unknown terms are estimated.}
+  \sayline{We update one block at a time, with the same averages and regressions as before.}
 \end{frame}
 
-\begin{frame}{Population Quantities Become Familiar Data Operations}
-  \vspace{-0.5em}
-  \begin{center}
-    Recall the update:\quad
-    $\phi^{(t+1)}=(1-\eta_\phi)\phi^{(t)}+\eta_\phi\,\Sigma_\psi^{-1}m_\psi$.
-  \end{center}
-  \vspace{-0.3em}
 
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.47\textwidth}
-      \bluecard{EXPECTATIONS $\rightarrow$ AVERAGES}{
-        \[
-          \mathbb E[\psi(Y)]
-          \quad\longrightarrow\quad
-          \overline\psi=\frac1n\sum_i\psi(Y_i)
-        \]
-        \[
-          \Sigma_\psi
-          \quad\longrightarrow\quad
-          \widehat\Sigma_\psi=\frac1n\sum_i\psi(Y_i)\psi(Y_i)^\top
-        \]}
-    \end{column}
-    \begin{column}{0.47\textwidth}
-      \greencard{CONDITIONAL EXPECTATIONS $\rightarrow$ REGRESSIONS}{
-        Recall the population target:
-        \[
-          m_\psi(x)=\mathbb E[\psi(Y)-\mathbb E\psi(Y)\mid X=x].
-        \]
-        Estimate it with the derived training pairs
-        \[
-          \bigl(X_i,\;\psi(Y_i)-\overline\psi\bigr).
-        \]
-        Reverse $X$ and $Y$ to estimate $m_\phi(y)$.}
-    \end{column}
-  \end{columns}
-
-  {\centering Flexible regressors such as decision trees can be used in both steps.\par}
-
-  \sayline{Every abstract population object has a direct empirical counterpart.}
-\end{frame}
 
 
 \begin{frame}[plain]
