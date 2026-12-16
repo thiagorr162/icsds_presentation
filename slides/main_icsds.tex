@@ -909,14 +909,6 @@
 
 
 
-\begin{frame}[plain]
-  \vfill
-  \centering
-  {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Applications}\par
-  \friendlysubtitle{Finally, let us see what the learned operator can do.}
-  \vfill
-\end{frame}
-
 \begin{frame}{Quick example: a known rank-3 kernel}
   \begin{itemize}
     \item $X,Y\sim\mathrm{Unif}[-1,1]$, \
@@ -933,15 +925,25 @@
   \sayline{The blocky pattern comes from the decision trees used in the functional updates.}
 \end{frame}
 
-
 \begin{frame}[plain]
   \vfill
   \centering
-  {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Uncertainty Quantification}\par
-  \friendlysubtitle{The conditional CDF is one query of the learned operator.}
+  {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Applications}\par
+  \friendlysubtitle{Finally, let us see what the learned operator can do.}
   \vfill
 \end{frame}
 
+
+
+
+% \begin{frame}[plain]
+%   \vfill
+%   \centering
+%   {\usebeamerfont{title}\color{structure.fg}\fontsize{28}{34}\selectfont Uncertainty Quantification}\par
+%   \friendlysubtitle{The conditional CDF is one query of the learned operator.}
+%   \vfill
+% \end{frame}
+% 
 \begin{frame}{From the fitted kernel to prediction sets}
   \begin{itemize}
     \item Run FSNM on a training sample $(X_i,Y_i)_{i=1}^n$ to get $\kh = 1+\hat\phi^\top\hat\psi$.
@@ -978,10 +980,7 @@
 \begin{frame}{Synthetic example: bimodal, true vs estimated}
   \centering
   \includegraphics[height=0.66\textheight]{figures/density_5d.pdf}
-  \begin{itemize}
-    \item Left: weight of the upper mode over $(x_1,x_2)$; right: true (grey) vs FSNM (blue) density
-          of $Y\mid x$ at the points A--D, with their $90\%$ HPD sets (bars).
-  \end{itemize}
+  \sayline{Coverage on test data: $0.90$ for the HPD set and $0.93$ for the central interval.}
 \end{frame}
 
 % \begin{frame}{Synthetic example: bimodal, results}
@@ -992,28 +991,28 @@
 %           exact since the law is known.
 %     \item Both cover at least $90\%$; the HPD set is half the size of the central interval, with lower cond.\ err.
 %   \end{itemize}
+% % \end{frame}
+
+% \begin{frame}{Synthetic example: bimodal, results}
+%   \begin{columns}[T,onlytextwidth]
+%     \begin{column}{0.40\textwidth}
+%       \bluecard{SETUP}{
+%         $90\%$ sets read directly from $\Fh_x$: central interval and HPD set.\par\medskip
+%         Conditional error, exact since the law is known:
+%         \[
+%           \mathbb E_X\big|\mathbb P(Y\in\Ch(X)\mid X)-0.9\big|.
+%         \]}
+%     \end{column}
+%     \begin{column}{0.56\textwidth}
+%       \greencard{RESULT}{
+%         \centering
+%         \renewcommand{\arraystretch}{1.35}
+%         \input{tables/fsnm_bimodal5d.tex}}
+%     \end{column}
+%   \end{columns}
+% 
+%   \sayline{Both cover at least $90\%$; the HPD set is half the size, with lower conditional error.}
 % \end{frame}
-
-\begin{frame}{Synthetic example: bimodal, results}
-  \begin{columns}[T,onlytextwidth]
-    \begin{column}{0.40\textwidth}
-      \bluecard{SETUP}{
-        $90\%$ sets read directly from $\Fh_x$: central interval and HPD set.\par\medskip
-        Conditional error, exact since the law is known:
-        \[
-          \mathbb E_X\big|\mathbb P(Y\in\Ch(X)\mid X)-0.9\big|.
-        \]}
-    \end{column}
-    \begin{column}{0.56\textwidth}
-      \greencard{RESULT}{
-        \centering
-        \renewcommand{\arraystretch}{1.35}
-        \input{tables/fsnm_bimodal5d.tex}}
-    \end{column}
-  \end{columns}
-
-  \sayline{Both cover at least $90\%$; the HPD set is half the size, with lower conditional error.}
-\end{frame}
 
 % \begin{frame}{One fit, many queries}
 %   \begin{itemize}
