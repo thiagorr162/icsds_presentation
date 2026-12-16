@@ -74,6 +74,22 @@ def ring():
     fig.savefig(out)
     print("wrote", out)
 
+    # one panel per file, for slides that put a box next to a single query
+    for k, (t, e, title, key) in enumerate(zip(ring_truth(X), est, titles, ("mean", "abs", "hole"))):
+        fig, ax = plt.subplots(figsize=(4.2, 3.3), constrained_layout=True)
+        ax.plot(X[:, 0], t, color=INK, lw=2, label="truth")
+        ax.plot(X[:, 0], e, color=BLUE, lw=2, label="FSNM")
+        ax.set_title(title, fontsize=12)
+        ax.set_xlabel("$x$")
+        if k == 0:
+            ax.set_ylim(-1, 1)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.legend(frameon=False, fontsize=10)
+        out = ROOT / "slides" / "figures" / f"queries_ring_{key}.pdf"
+        fig.savefig(out)
+        print("wrote", out)
+
 
 def main(name="bimodal"):
     scenario = SCENARIOS[name]

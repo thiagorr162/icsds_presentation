@@ -1151,13 +1151,53 @@
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Synthetic example: ring, many queries}
-  \centering
-  \includegraphics[width=\textwidth]{figures/queries_ring.pdf}
-  \begin{itemize}
-    \item Same fit, true (black) vs FSNM (blue): $\E[Y\mid x]=0$ for every $x$, $\E[|Y|\mid x]$ (the radius)
-          and $\Prob(|Y|<0.3\mid x)$ (the empty middle).
-  \end{itemize}
+% \begin{frame}{Synthetic example: ring, many queries}
+%   \centering
+%   \includegraphics[width=\textwidth]{figures/queries_ring.pdf}
+%   \begin{itemize}
+%     \item Same fit, true (black) vs FSNM (blue): $\E[Y\mid x]=0$ for every $x$, $\E[|Y|\mid x]$ (the radius)
+%           and $\Prob(|Y|<0.3\mid x)$ (the empty middle).
+%   \end{itemize}
+% \end{frame}
+
+\begin{frame}{Synthetic example: ring, the conditional mean}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \bluecard{THE MEAN MISSES THE RING}{
+        The two arcs are symmetric, so for every $x$
+        \[
+          \mathbb E[Y\mid X=x]=0.
+        \]
+        $g(y)=y$ in the fitted operator recovers this flat line.}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/queries_ring_mean.pdf}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\small $\mathbb E[Y\mid x]$ as a function of $x$, true (black) vs FSNM (blue).}
+\end{frame}
+
+\begin{frame}{Synthetic example: ring, the radius}
+  \begin{columns}[c,onlytextwidth]
+    \begin{column}{0.42\textwidth}
+      \bluecard{ANOTHER QUERY SHOWS THE RING}{
+        Take $g(y)=|y|$ in the same fit:
+        \[
+          \widehat{\mathbb E}[|Y|\mid X=x]=\frac1n\sum_{i=1}^n |Y_i|\,\kh(x,Y_i),
+        \]
+        the distance of the arcs from $0$, which is largest at $x=0$.}
+    \end{column}
+    \begin{column}{0.55\textwidth}
+      \centering
+      \includegraphics[width=\linewidth]{figures/queries_ring_abs.pdf}
+    \end{column}
+  \end{columns}
+
+  \medskip
+  {\small $\mathbb E[|Y|\mid x]$ as a function of $x$, true (black) vs FSNM (blue).}
 \end{frame}
 
 
